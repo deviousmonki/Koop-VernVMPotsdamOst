@@ -8,6 +8,7 @@
 <!-- Leaflet (einzige Bibliothek). Geodaten kommen live aus OpenStreetMap (Overpass-API, ohne API-Key). -->
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <!-- Schriftart (Google Fonts) -->
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
@@ -151,7 +152,7 @@
   body.sv-ziehen, body.sv-ziehen * { cursor: grabbing !important; }
 
   /* ---------- Street-View-Fenster ---------- */
-  #svPanel { position: absolute; right: calc(var(--rechts) + 12px); bottom: 34px; z-index: 1003; width: min(520px, calc(100vw - var(--links) - var(--rechts) - 90px)); height: min(400px, 55vh);
+  #svPanel { position: absolute; right: calc(var(--rechts) + 12px); bottom: 118px; z-index: 1003; width: min(520px, calc(100vw - var(--links) - var(--rechts) - 90px)); height: min(400px, 55vh);
     background: var(--bg-2); border-radius: 16px; box-shadow: 0 14px 40px rgba(18,7,31,.55); display: none; flex-direction: column; overflow: hidden; border: 1px solid var(--linie); }
   #svPanel.offen { display: flex; }
   .sv-kopf { display: flex; align-items: center; gap: 8px; background: var(--verlauf); color: #fff; padding: 8px 12px; font-size: 13px; font-weight: 600; }
@@ -190,7 +191,7 @@
   #dialog button.primaer:disabled { opacity: .6; }
   #dialog button.sekundaer { background: transparent; color: var(--text); border: 1px solid rgba(255,255,255,.3); }
   #dialog button.sekundaer:hover { background: #fff; color: var(--bg-2); }
-  #meldungen { position: fixed; bottom: 16px; left: calc(var(--links) + 16px); z-index: 2100; display: grid; gap: 6px; max-width: min(400px, calc(100vw - 32px)); }
+  #meldungen { position: fixed; bottom: 122px; left: calc(var(--links) + 16px); z-index: 2100; display: grid; gap: 6px; max-width: min(400px, calc(100vw - 32px)); }
   .meldung { background: rgba(36,16,63,.97); color: var(--text); padding: 9px 14px; border-radius: 12px; font-size: 12.5px; box-shadow: 0 8px 24px rgba(18,7,31,.45); border-left: 4px solid var(--violett); }
   .meldung.fehler { border-left-color: var(--fehler); }
 
@@ -256,6 +257,53 @@
   .ereignis-label { background: transparent; border: 0; }
   .ereignis-label span { display: inline-block; transform: translate(-50%, -50%); padding: 1px 6px; border-radius: 7px; border: 1.5px solid #fff; color: #fff; font-size: 10.5px; font-weight: 800; white-space: nowrap; box-shadow: 0 2px 8px rgba(18,7,31,.5); }
 
+  /* ---------- Simulation: Zeitleiste ---------- */
+  #zeitleiste { position: absolute; z-index: 1001; left: calc(var(--links) + 14px); right: calc(var(--rechts) + 14px); bottom: 42px; display: flex; align-items: center; gap: 12px;
+    background: rgba(26,11,46,.94); backdrop-filter: blur(6px); border: 1px solid var(--linie); border-radius: 16px; padding: 8px 14px; box-shadow: 0 10px 30px rgba(18,7,31,.45); }
+  #zPlay { width: 38px; height: 38px; border-radius: 50%; border: 0; background: var(--akzent); color: #fff; font-size: 14px; font-weight: 800; cursor: pointer; flex-shrink: 0; }
+  .z-zeit { display: grid; line-height: 1.1; flex-shrink: 0; }
+  .z-zeit b { font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .z-zeit small { font-size: 9.5px; color: var(--text-muted); text-transform: uppercase; letter-spacing: .12em; }
+  .z-spur { flex: 1; position: relative; min-width: 120px; padding-top: 8px; }
+  #zMarken { position: absolute; left: 7px; right: 7px; top: 0; height: 6px; }
+  .z-marke { position: absolute; top: 0; height: 6px; border-radius: 3px; cursor: pointer; opacity: .95; }
+  #zRegler { width: 100%; margin: 0; accent-color: var(--pink); height: 18px; cursor: pointer; }
+  .z-skala { display: flex; justify-content: space-between; font-size: 9px; color: var(--text-muted); padding: 0 4px; }
+  #zTempo { font-family: inherit; font-size: 12px; background: var(--bg-2); color: var(--text); border: 1px solid rgba(255,255,255,.2); border-radius: 999px; padding: 4px 8px; }
+  .z-check { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+  .z-check input { accent-color: var(--magenta); }
+  .sim-wert { background: transparent; border: 0; }
+  .sim-wert span { position: absolute; left: 13px; top: -21px; white-space: nowrap; color: #fff; font-size: 10.5px; font-weight: 800; padding: 1px 6px; border-radius: 7px;
+    border: 1.5px solid #fff; box-shadow: 0 2px 8px rgba(18,7,31,.5); cursor: pointer; font-variant-numeric: tabular-nums; }
+  /* ---------- Simulation: Ereignis-/Sensoransicht ---------- */
+  .h2-abstand { margin-top: 18px !important; }
+  .sim-an { font-size: 10.5px; font-weight: 700; color: #ffd38a; background: rgba(247,161,75,.15); border-radius: 999px; padding: 1px 7px; }
+  #alarmListe { display: grid; gap: 4px; max-height: 280px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--bg-3) transparent; }
+  .alarm { display: flex; gap: 8px; font-size: 11.5px; line-height: 1.4; padding: 5px 8px; border-radius: 9px; background: rgba(255,255,255,.04); border-left: 3px solid #16a34a; }
+  .alarm[data-key] { cursor: pointer; } .alarm[data-key]:hover { background: rgba(214,51,155,.13); }
+  .alarm.warn { border-left-color: #d97706; } .alarm.alarm { border-left-color: #dc2626; } .alarm.off { border-left-color: #6b7280; } .alarm.ev { border-left-color: var(--orange); background: rgba(247,161,75,.08); }
+  .alarm .z { font-weight: 800; font-variant-numeric: tabular-nums; color: var(--text-muted); }
+  .r-abschnitt { margin-top: 6px; padding-top: 12px; border-top: 1px solid var(--linie); font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase;
+    background: linear-gradient(90deg, var(--pink), var(--orange)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .r-reihe { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .r-feld input[type=time], .r-feld input[type=number] { font-size: 13px; padding: 7px 10px; border: 1px solid rgba(255,255,255,.14); border-radius: 10px; width: 100%; background: rgba(255,255,255,.05); color: var(--text); font-family: inherit; color-scheme: dark; }
+  .s-ausloesen, .s-check { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; color: #fff; cursor: pointer; }
+  .s-ausloesen input, .s-check input { accent-color: var(--magenta); width: 16px; height: 16px; }
+  .s-info { font-size: 11.5px; color: var(--text-muted); font-weight: 500; line-height: 1.5; letter-spacing: 0; }
+  .s-info b { color: var(--text); }
+  .s-warn { font-size: 12px; color: #ffd38a; background: rgba(247,161,75,.12); border-radius: 10px; padding: 7px 10px; }
+  #rechts.sensor-modus .r-tabs { display: none; }
+  .s-status { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+  .s-status .punkt { width: 12px; height: 12px; border-radius: 50%; box-shadow: 0 0 0 3px rgba(255,255,255,.12); }
+  .s-werte { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 8px; }
+  .s-wert { background: rgba(255,255,255,.05); border: 1px solid var(--linie); border-radius: 12px; padding: 8px 10px; display: grid; }
+  .s-wert small { font-size: 10px; color: var(--text-muted); font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
+  .s-wert b { font-size: 22px; font-weight: 800; color: #fff; font-variant-numeric: tabular-nums; }
+  .s-wert span { font-size: 11px; color: var(--text-muted); }
+  .s-wert em { font-size: 10.5px; color: #8f7caf; font-style: normal; margin-top: 2px; }
+  .s-chart { position: relative; height: 220px; background: rgba(255,255,255,.03); border-radius: 12px; padding: 6px; }
+  .s-legende { font-size: 10.5px; color: #8f7caf; margin-top: -6px; }
+
   @media (max-width: 800px) {
     :root { --titel-hoehe: 64px; }
     #titelleiste { padding: 0 10px; gap: 8px; }
@@ -265,7 +313,9 @@
     body, body.links-zu, body.rechts-offen { --links: 0px; --rechts: 0px; }
     #zeichenleiste { left: 12px; right: 12px; }
     #meldungen { left: 16px; }
-    #svPanel { left: 8px; right: 8px; width: auto; bottom: 8px; height: 42vh; }
+    #svPanel { left: 8px; right: 8px; width: auto; bottom: 92px; height: 42vh; }
+    #zeitleiste { left: 8px; right: 8px; bottom: 10px; gap: 8px; padding: 6px 10px; flex-wrap: wrap; }
+    .z-check, #zTempo { font-size: 11px; }
     #legende { width: min(88vw, 340px); transform: translateX(-100%); box-shadow: 8px 0 24px rgba(0,0,0,.4); }
     #legende.offen { transform: translateX(0); }
     body.links-zu #legende.offen { transform: translateX(0); }
@@ -322,9 +372,13 @@
   </div>
   <div id="ereignisListe"></div>
   <button class="btn-gross" id="btnEreignisNeu">＋ Ereignis hinzufügen</button>
+  <h2 class="h2-abstand">Sensor-Meldungen bis <span id="alarmZeit">07:30</span></h2>
+  <div id="alarmListe"></div>
   <p class="hinweis">
     <b>Klick</b> auf ein Ereignis öffnet rechts die Details. Unter „Situation“ kannst du Kategorie, Auffälligkeit, Beschreibung und die räumliche Zuordnung bearbeiten,
-    optional mit einer <b>Kartenmarkierung</b> (Punkt oder Strecke). Alles wird im Browser gespeichert und beim Exportieren mitgesichert.
+    optional mit einer <b>Kartenmarkierung</b> (Punkt oder Strecke). Alles wird im Browser gespeichert und beim Exportieren mitgesichert.<br><br>
+    <b>Simulation:</b> Unter „Situation → Simulation“ ein Ereignis auslösen (Beginn, Dauer, Stärke), dann mit der Zeitleiste unten die Uhr vordrehen.
+    Sensoren setzt du in der Bestandsanalyse unter <b>Sensorkonzept → „+“</b>. Normalbetrieb: Tageswerte und Ganglinien der Kordonerhebung Potsdam 2016, sonst Annahmen.
   </p>
  </div>
 </aside>
@@ -342,6 +396,17 @@
 
 <div id="karte"></div>
 <div id="zeichenleiste"></div>
+<div id="zeitleiste" aria-label="Simulationszeit">
+  <button id="zPlay" title="Abspielen">▶</button>
+  <div class="z-zeit"><b id="zUhr">07:30</b><small>Werktag</small></div>
+  <div class="z-spur">
+    <div id="zMarken"></div>
+    <input type="range" id="zRegler" min="0" max="1439" step="1" value="450" aria-label="Uhrzeit">
+    <div class="z-skala"><span>0</span><span>3</span><span>6</span><span>9</span><span>12</span><span>15</span><span>18</span><span>21</span><span>24 h</span></div>
+  </div>
+  <select id="zTempo" title="Abspielgeschwindigkeit"><option value="1">1 min/s</option><option value="5" selected>5 min/s</option><option value="15">15 min/s</option><option value="60">1 h/s</option></select>
+  <label class="z-check" title="Simulierte Verkehrslage auf den Strecken einfärben"><input type="checkbox" id="zLage" checked> Verkehrslage</label>
+</div>
 
 <section id="svPanel" aria-label="Street View">
   <div class="sv-kopf"><span>👁 Street View</span><b id="svTitel"></b><button id="svZu" title="Schließen">×</button></div>
@@ -398,7 +463,7 @@ const FARBE = {
   bruecke: '#263238', knoten: '#3d3d3d', knotenHL: '#d62828',
   freizeit: '#2e9e44', arbeit: '#1565c0', wohnen: '#f39c12', industrie: '#6d4c41', bildung: '#8e24aa',
   konflikt: '#e03131', bevoelkerung: '#8b5cf6',
-  sensorSchleife: '#00838f', sensorRadar: '#0097a7', sensorVideo: '#006064', sensorBT: '#26a6b8', sensorFCD: '#5e35b1', sensorCrowd: '#ff6f00',
+  sensorSchleife: '#00838f', sensorRadar: '#0097a7', sensorVideo: '#006064', sensorBT: '#26a6b8', sensorFCD: '#5e35b1', sensorCrowd: '#ff6f00', sensorPegel: '#2563eb', sensorFahrgast: '#c026d3',
   /* Standardfarben der Verkehrsströme (im Dialog änderbar) */
   quell: '#e8590c', ziel: '#1c7ed6', binnen: '#7048e8'
 };
@@ -584,37 +649,24 @@ const KATEGORIEN = [
     ] },
 
   /* ---------- Sensorkonzept ----------
-     „aufStrasse“ = Kategorie-ID; Sensor wird auf die OSM-Straße nahe „bei“ eingerastet. */
-  { id: 'sensSchleife', gruppe: 'Sensorkonzept', name: 'Induktionsschleife', art: 'punkt', stil: 'sensor', farbe: FARBE.sensorSchleife, symbol: '◉', aus: true,
-    punkte: [
-      { name: 'A115 Querschnitt Dreilinden', aufStrasse: 'a115', bei: [52.4025, 13.1810], info: 'Verkehrsstärke, Geschwindigkeit, Belegung je Fahrstreifen; 1-min-Intervalle, 24/7.' },
-      { name: 'A115 vor AS Potsdam-Babelsberg', aufStrasse: 'a115', bei: [52.3830, 13.1570], info: 'Rückstaudetektion; Auslöser für Steuerung der L40.' }
-    ] },
-  { id: 'sensRadar', gruppe: 'Sensorkonzept', name: 'Radar / Seitenradar', art: 'punkt', stil: 'sensor', farbe: FARBE.sensorRadar, symbol: '◉', aus: true,
-    punkte: [
-      { name: 'Humboldtbrücke', aufStrasse: 'l40', bei: [52.4005, 13.0742], info: 'Geschwindigkeit und Rückstau auf der Brücke.' },
-      { name: 'Rudolf-Breitscheid-Straße', aufStrasse: 'breitscheid', bei: [52.3938, 13.1080], info: 'Monitoring von Schleichverkehr.' },
-      { name: 'Großbeerenstraße', aufStrasse: 'grossbeeren', bei: [52.3830, 13.1120], info: 'Monitoring von Schleichverkehr.' }
-    ] },
-  { id: 'sensVideo', gruppe: 'Sensorkonzept', name: 'Videodetektion', art: 'punkt', stil: 'sensor', farbe: FARBE.sensorVideo, symbol: '◉', aus: true,
-    punkte: [
-      { name: 'Knoten Nuthestr./Berliner Str.', knoten: 'nuthe', info: 'Knotenstromerfassung, Rad- und Fußzählung, Warteschlangenlänge.' },
-      { name: 'Glienicker Brücke', knoten: 'glienicke', info: 'Kfz-, Rad- und Fußverkehr, Engpassüberwachung.' }
-    ] },
-  { id: 'sensBT', gruppe: 'Sensorkonzept', name: 'Bluetooth/WLAN (Reisezeit)', art: 'punkt', stil: 'sensor', farbe: FARBE.sensorBT, symbol: '◉', aus: true,
-    punkte: [
-      { name: 'Reisezeit L40 Drewitz', aufStrasse: 'l40', bei: [52.3730, 13.1150], info: 'Reisezeitmessung L40 (Paar mit Humboldtbrücke).' },
-      { name: 'Reisezeit B1 Wannsee', aufStrasse: 'b1', bei: [52.4200, 13.1600], info: 'Reisezeit B1 Wannsee ↔ Glienicker Brücke.' }
-    ] },
-  { id: 'sensFCD', gruppe: 'Sensorkonzept', name: 'FCD-Auswertepunkt', art: 'punkt', stil: 'sensor', farbe: FARBE.sensorFCD, symbol: '◉', aus: true,
-    punkte: [
-      { name: 'FCD-Segment A115', aufStrasse: 'a115', bei: [52.3935, 13.1700], info: 'Floating Car Data: flächige Reisezeiten und Stauerkennung als Ergänzung zu stationären Sensoren.' },
-      { name: 'FCD-Segment L40', aufStrasse: 'l40', bei: [52.3830, 13.0960], info: 'Floating Car Data auf der L40.' }
-    ] },
-  { id: 'sensCrowd', gruppe: 'Sensorkonzept', name: 'Crowdsourcing-Meldungen', art: 'punkt', stil: 'sensor', farbe: FARBE.sensorCrowd, symbol: '!', aus: true,
-    punkte: [
-      { name: 'Meldungen Baustellen/Unfälle (Babelsberg)', osm: 'node["place"]["name"="Babelsberg Nord"]', ersatz: [52.3990, 13.1000], info: 'Crowdsourcing (Navigations-Apps, Bürger-Meldeportal) für nicht messbare Ereignisse.' }
-    ] }
+     Sensoren werden über „+“ per Klick gesetzt und messen in der Simulation (Zeitleiste unten).
+     sensorTyp steuert, welche Werte simuliert werden. Vorgegebene Standorte wurden entfernt. */
+  { id: 'sensSchleife', gruppe: 'Sensorkonzept', name: 'Induktionsschleife', art: 'punkt', stil: 'sensor', sensorTyp: 'schleife', farbe: FARBE.sensorSchleife, symbol: '◉', punkte: [],
+    info: 'Verkehrsstärke, Geschwindigkeit, Belegung je Fahrstreifen.' },
+  { id: 'sensRadar', gruppe: 'Sensorkonzept', name: 'Radar / Seitenradar', art: 'punkt', stil: 'sensor', sensorTyp: 'radar', farbe: FARBE.sensorRadar, symbol: '◉', punkte: [],
+    info: 'Geschwindigkeit, Verkehrsstärke, Fahrzeugklassen (Lkw-Anteil).' },
+  { id: 'sensVideo', gruppe: 'Sensorkonzept', name: 'Videodetektion', art: 'punkt', stil: 'sensor', sensorTyp: 'video', farbe: FARBE.sensorVideo, symbol: '◉', punkte: [],
+    info: 'Kfz- und Radverkehr, Rückstaulänge.' },
+  { id: 'sensBT', gruppe: 'Sensorkonzept', name: 'Bluetooth/WLAN (Reisezeit)', art: 'punkt', stil: 'sensor', sensorTyp: 'bt', farbe: FARBE.sensorBT, symbol: '◉', punkte: [],
+    info: 'Reisezeit und Verlustzeit auf ±1 km.' },
+  { id: 'sensFCD', gruppe: 'Sensorkonzept', name: 'FCD-Auswertepunkt', art: 'punkt', stil: 'sensor', sensorTyp: 'fcd', farbe: FARBE.sensorFCD, symbol: '◉', punkte: [],
+    info: 'Floating Car Data: mittlere Geschwindigkeit und Reisezeit.' },
+  { id: 'sensCrowd', gruppe: 'Sensorkonzept', name: 'Crowdsourcing-Meldungen', art: 'punkt', stil: 'sensor', sensorTyp: 'crowd', farbe: FARBE.sensorCrowd, symbol: '!', punkte: [],
+    info: 'Stau- und Gefahrenmeldungen aus Apps im Umkreis von 1,5 km.' },
+  { id: 'sensPegel', gruppe: 'Sensorkonzept', name: 'Pegelsensor', unter: 'Wasserstand', art: 'punkt', stil: 'sensor', sensorTyp: 'pegel', farbe: FARBE.sensorPegel, symbol: '≈', punkte: [],
+    info: 'Wasserstand und Niederschlag (Unterführung/Senke oder Gewässer).' },
+  { id: 'sensFahrgast', gruppe: 'Sensorkonzept', name: 'Fahrgastzählung ÖPNV', unter: 'Kamera/Zählsystem', art: 'punkt', stil: 'sensor', sensorTyp: 'fahrgast', farbe: FARBE.sensorFahrgast, symbol: '⇄', punkte: [],
+    info: 'Fahrgäste und Auslastung auf der nächstgelegenen ÖPNV-Linie.' }
 ];
 
 /* Hilfsfunktion für Brücken-Selektoren (Name in name oder bridge:name) */
@@ -780,6 +832,8 @@ function objekteVon(k) {
 function renderKat(k) {
   k.layer.clearLayers();
   objekteVon(k).forEach(o => zeichneObjekt(k, o));
+  if (k.strasse) simPlanen(true);                                   // Simulationsnetz folgt der Straßengeometrie
+  else if (k.sensorTyp || k.oepnv) { sensorCache.clear(); simPlanen(); }
 }
 
 /* ---------- Darstellung eines Objekts ---------- */
@@ -820,7 +874,8 @@ function zeichneObjekt(k, o) {
       lay = L.marker(o.pos, { icon: icon(fb, hl ? '!' : (k.symbol || '●'), hl ? 28 : (k.stil === 'knoten' ? 18 : 22),
         (hl ? 'knoten-highlight ' : '') + (k.stil === 'bruecke' ? 'marker-bruecke ' : '') + (o.quelle === 'eigen' ? 'marker-eigen' : '')), zIndexOffset: hl ? 1000 : 0 });
     }
-    lay.on('click', e => { L.DomEvent.stop(e); lay.closeTooltip(); zeigePopup(k, o, L.latLng(o.pos)); zeigeStreetView(o.pos, o.name); });
+    if (k.sensorTyp) lay.on('click', e => { L.DomEvent.stop(e); lay.closeTooltip(); zeigePopup(k, o, L.latLng(o.pos)); oeffneSensor(k, o); });
+    else lay.on('click', e => { L.DomEvent.stop(e); lay.closeTooltip(); zeigePopup(k, o, L.latLng(o.pos)); zeigeStreetView(o.pos, o.name); });
   } else return;
   lay.bindTooltip(() => ttHtml(k, o), { sticky: true, className: 'info-tt', direction: 'top', opacity: 1 });
   lay.addTo(k.layer);
@@ -832,9 +887,10 @@ function zeigePopup(k, o, latlng) {
   div.innerHTML = `<span class="typ">${esc(typLabel(k, o))}</span><b class="titel">${esc(o.name)}</b><div>${detailHtml(k, o)}</div>
     <span class="quelle">${esc(o.stand || '')}</span>
     <div class="popup-knoepfe"><button data-a="edit">✎ Bearbeiten</button><button data-a="del" class="gefahr">🗑 Löschen</button>
-    ${o.linien ? '<button data-a="sv">👁 Street View hier</button>' : ''}</div>`;
+    ${o.linien || k.sensorTyp ? '<button data-a="sv">👁 Street View hier</button>' : ''}${k.sensorTyp ? '<button data-a="mess">📈 Messwerte</button>' : ''}</div>`;
   div.querySelector('[data-a=edit]').onclick = () => { karte.closePopup(); bearbeiteObjekt(k, o); };
   div.querySelector('[data-a=del]').onclick = () => { karte.closePopup(); loescheObjekt(k, o); };
+  const ms = div.querySelector('[data-a=mess]'); if (ms) ms.onclick = () => { karte.closePopup(); oeffneSensor(k, o); };
   const sv = div.querySelector('[data-a=sv]'); if (sv) sv.onclick = () => zeigeStreetView([latlng.lat, latlng.lng], o.name);
   L.popup({ maxWidth: 320, autoPanPaddingTopLeft: [20, 70] }).setLatLng(latlng).setContent(div).openOn(karte);
 }
@@ -855,6 +911,8 @@ function felderFuer(k) {
   if (k.oepnv) f.push({ name: 'takt', label: 'Takt', typ: 'text', placeholder: 'z. B. 20 min' });
   if (k.stil === 'bevoelkerung') f.push({ name: 'einwohner', label: 'Einwohner', typ: 'number', min: 0 });
   if (k.stil === 'konflikt') f.push({ name: 'radius', label: 'Radius (m)', typ: 'number', min: 20 });
+  if (k.sensorTyp === 'pegel') f.push({ name: 'pegelTyp', label: 'Pegelart', typ: 'radio', standard: 'unterfuehrung',
+    optionen: [{ wert: 'unterfuehrung', text: 'Unterführung / Senke' }, { wert: 'gewaesser', text: 'Gewässer (Havel/Nuthe)' }] });
   return f;
 }
 function bearbeiteObjekt(k, o) {
@@ -1183,7 +1241,22 @@ function ladeAlles(neu = false) {
 /* =====================================================================
    NEUE EINTRÄGE („+“ in der Legende)
    ===================================================================== */
+function neuerSensorDialog(k) {
+  const hinweis = { fahrgast: 'auf oder neben eine ÖPNV-Linie', pegel: 'an eine Unterführung, Senke oder ans Gewässer' }[k.sensorTyp] || 'direkt auf eine Straße (B1, L40, A115, Großbeeren- oder Breitscheidstraße werden simuliert)';
+  dialog({ titel: `Neuer Sensor: ${k.name}`, felder: felderFuer(k), knoepfe: [
+    { text: 'Abbrechen', klasse: 'sekundaer', abbruch: true },
+    { text: '📍 In die Karte setzen', klasse: 'primaer', submit: true, aktion: w => {
+        const d = { id: 'e' + Date.now(), kat: k.id, name: w.name, text: w.text, pegelTyp: w.pegelTyp, richtung: 'beide' };
+        starteZeichnen({ modus: 'punkt', farbe: k.farbe, titel: `${d.name}: Klicke ${hinweis}`, fertig: p => {
+          d.pos = p; eigene.push(d); speichereEigene(); renderKat(k); if (!karte.hasLayer(k.layer)) k.layer.addTo(karte);
+          meldung(`Sensor „${d.name}“ gesetzt.`); oeffneSensor(k, Object.assign({ key: d.id }, d));
+        } });
+        return true;
+      } }
+  ] });
+}
 function neuerEintragDialog(k) {
+  if (k.sensorTyp) return neuerSensorDialog(k);
   const linie = k.art === 'linie';
   const suchLabel = k.oepnv ? 'Liniennummer in OSM (z. B. 91, 638, S1)' : linie ? 'Straßenname in OSM (z. B. Zeppelinstraße)' : 'Name des Ortes in OSM (z. B. Volkspark Potsdam)';
   const felder = felderFuer(k).concat([
@@ -1493,7 +1566,7 @@ async function zeigeStreetView(pos, titel) {
 const toGeo = l => l.map(p => [p[1], p[0]]);
 document.getElementById('btnExport').onclick = () => {
   const fc = { type: 'FeatureCollection', aenderungen, ereignisse,
-    features: eigene.map(e => ({ type: 'Feature', properties: { typ: 'eintrag', id: e.id, kategorie: e.kat, name: e.name, beschreibung: e.text, takt: e.takt, einwohner: e.einwohner, radius: e.radius },
+    features: eigene.map(e => ({ type: 'Feature', properties: { typ: 'eintrag', id: e.id, kategorie: e.kat, name: e.name, beschreibung: e.text, takt: e.takt, einwohner: e.einwohner, radius: e.radius, pegelTyp: e.pegelTyp, richtung: e.richtung },
       geometry: e.linien ? { type: 'MultiLineString', coordinates: e.linien.map(toGeo) } : { type: 'Point', coordinates: [e.pos[1], e.pos[0]] } }))
     .concat(stroeme.map(s => ({ type: 'Feature', properties: { typ: 'verkehrsstrom', id: s.id, art: s.art, name: s.name, verkehrsmittel: s.mittel, beschreibung: s.beschreibung, farbe: s.farbe, staerke: s.staerke },
       geometry: { type: 'LineString', coordinates: toGeo(s.anker) } }))) };
@@ -1512,7 +1585,7 @@ document.getElementById('dateiImport').onchange = ev => {
         n++; return;
       }
       if (!KAT[pr.kategorie]) return;
-      const e = { id: pr.id || ('e' + Date.now() + n), kat: pr.kategorie, name: pr.name || 'Ohne Name', text: pr.beschreibung || '', takt: pr.takt, einwohner: pr.einwohner, radius: pr.radius };
+      const e = { id: pr.id || ('e' + Date.now() + n), kat: pr.kategorie, name: pr.name || 'Ohne Name', text: pr.beschreibung || '', takt: pr.takt, einwohner: pr.einwohner, radius: pr.radius, pegelTyp: pr.pegelTyp, richtung: pr.richtung };
       if (g.type === 'Point') e.pos = [g.coordinates[1], g.coordinates[0]];
       else if (g.type === 'LineString') e.linien = [vonGeo(g.coordinates)];
       else if (g.type === 'MultiLineString') e.linien = g.coordinates.map(vonGeo);
@@ -1537,6 +1610,690 @@ document.getElementById('btnReset').onclick = () => {
 };
 
 /* =====================================================================
+   SIMULATION – ein Werktag (00:00–24:00), makroskopisches Verkehrsmodell
+   ---------------------------------------------------------------------
+   • Simulationsnetz: Strecken entlang der OSM-Geometrie (B1, L40, A115,
+     Großbeerenstraße, Rudolf-Breitscheid-Straße), je Fahrtrichtung in
+     Zellen zerlegt (Cell Transmission Model, Zeitschritt 10 s).
+   • Nachfrage: Tagesverkehrsstärken und Tagesganglinien aus der
+     Kordonerhebung Potsdam/Potsdam-Mittelmark 2016 (11.10.2016), wo
+     vorhanden; sonst Annahmen (in SIM_STRECKEN als „annahme“ markiert).
+   • Engpässe erzeugen Rückstau stromaufwärts; ein Teil des Verkehrs
+     weicht bei hohen Verlustzeiten auf Ausweichrouten aus.
+   • Ereignisse (Tab „Ereignisse“, Situation → Simulation) verändern
+     Kapazität, Geschwindigkeit, Nachfrage und Sensorbetrieb.
+   • Sensoren werden über „+“ in der Gruppe „Sensorkonzept“ gesetzt und
+     „messen“ die simulierten Zustände (mit leichtem Messrauschen).
+   ===================================================================== */
+const SIM_DT = 10, SIM_MIN = 1440, SIM_SCHRITTE = 60 / SIM_DT;
+
+/* Tagesganglinien Kfz/h je Stunde (0–23 Uhr), abgelesen aus der Standortdokumentation der Kordonerhebung 2016 */
+const GANGLINIE = {
+  I05_ein: [100, 70, 60, 60, 160, 680, 2000, 3150, 2830, 2330, 1880, 1820, 1780, 1850, 2200, 2580, 2780, 2480, 2170, 1400, 780, 570, 500, 290],
+  I05_aus: [100, 70, 60, 110, 270, 1100, 2280, 2670, 2370, 1780, 1580, 1640, 1830, 2030, 2150, 3030, 3350, 2900, 2350, 1460, 1020, 610, 450, 220],
+  I03_ein: [30, 5, 10, 5, 12, 70, 200, 395, 470, 395, 275, 310, 320, 330, 375, 520, 575, 580, 455, 285, 185, 105, 95, 55],
+  I03_aus: [18, 5, 5, 8, 30, 150, 290, 435, 425, 325, 255, 228, 282, 272, 315, 365, 395, 365, 330, 160, 135, 95, 52, 35],
+  IQ1_nord: [60, 60, 40, 45, 110, 500, 1400, 1870, 1970, 1780, 1480, 1490, 1390, 1500, 1640, 1580, 1430, 1660, 1750, 1090, 650, 420, 280, 170],
+  IQ1_sued: [60, 30, 50, 50, 130, 480, 1170, 1580, 1560, 1450, 1400, 1430, 1430, 1480, 1600, 2050, 2010, 1790, 1430, 890, 620, 420, 320, 170],
+  // ÖPNV-Fahrgäste (Annahme, typische Werktagsform)
+  OEPNV: [3, 1, 1, 1, 4, 18, 45, 80, 70, 45, 38, 40, 45, 50, 58, 70, 75, 68, 50, 35, 25, 18, 12, 6],
+  // Radverkehr (Annahme)
+  RAD: [2, 1, 0, 0, 1, 6, 25, 70, 60, 30, 25, 28, 32, 35, 40, 55, 70, 65, 45, 30, 20, 12, 7, 4]
+};
+Object.keys(GANGLINIE).forEach(k => { const a = GANGLINIE[k], s = a.reduce((x, y) => x + y, 0); GANGLINIE[k] = a.map(x => x / s); });
+/* Anteil des Tagesverkehrs pro Stunde zur Minute m (zwischen Stundenmitten linear interpoliert) */
+function gangAnteil(form, m) {
+  const a = GANGLINIE[form], hf = m / 60 - 0.5, i0 = Math.floor(hf), f = hf - i0;
+  return a[(i0 + 24) % 24] * (1 - f) + a[(i0 + 25) % 24] * f;
+}
+
+/* ---------- Simulationsstrecken ----------
+   von/nach: ungefähre Endpunkte (Richtung 0 = von → nach). dtv: [[Position 0…1, Kfz/24h Ri. 0, Kfz/24h Ri. 1], …]
+   form: Ganglinie je Richtung · engpass: Abschnitt ab Position mit eigener Kapazität (z. B. signalisierter Knoten) */
+const SIM_STRECKEN = [
+  { id: 'l40', name: 'L40 Nuthe-Schnellstraße / Nuthestraße', kats: ['l40'], von: [52.3800, 13.1480], nach: [52.4027, 13.0702],
+    richtungen: ['Richtung Potsdam Zentrum', 'Richtung A115'], spuren: 2, kapSpur: 1700, v0: 70, lkw: 3.5, stadt: true,
+    dtv: [[0, 34490, 35290], [1, 24416, 23614]], form: ['I05_ein', 'IQ1_sued'], engpass: [{ ab: 0.95, kapSpur: 1150, v0: 50 }],
+    umleitung: [['grossbeeren', 0.6], ['breitscheid', 0.4]],
+    quelle: 'Kordonerhebung 2016: Standort I05 Nuthestraße (34.490 / 35.290 Kfz/24h) und IQ1 Nuthestr./Humboldtbrücke (24.416 / 23.614 Kfz/24h).' },
+  { id: 'b1', name: 'B1 Königstraße – Glienicker Brücke – Berliner Straße', kats: ['b1'], von: [52.4210, 13.1800], nach: [52.4027, 13.0702],
+    richtungen: ['Richtung Potsdam Zentrum', 'Richtung Wannsee'], spuren: 1, kapSpur: 900, v0: 50, lkw: 1.5, stadt: true,
+    dtv: [[0, 6080, 5024], [1, 6080, 5024]], form: ['I03_ein', 'I03_aus'], engpass: [{ ab: 0.95, kapSpur: 800 }],
+    umleitung: [['l40', 1]],
+    quelle: 'Kordonerhebung 2016: Standort I03 B1 Glienicker Brücke (6.080 / 5.024 Kfz/24h).' },
+  { id: 'a115', name: 'A115 AVUS (Nikolassee – Dreieck Nuthetal)', kats: ['a115'], von: [52.4330, 13.1980], nach: [52.3405, 13.1170],
+    richtungen: ['Richtung Dreieck Nuthetal', 'Richtung Berlin'], spuren: 2, kapSpur: 2100, v0: 100, lkw: 8, stadt: false,
+    dtv: [[0, 34000, 34000], [1, 34000, 34000]], form: ['I05_aus', 'I05_ein'], annahme: true,
+    quelle: 'Annahme: ca. 68.000 Kfz/24h (Querschnitt), Ganglinie wie Nuthestraße. Bitte bei Bedarf durch BASt-/Senats-Zählwerte ersetzen.' },
+  { id: 'grossbeeren', name: 'Großbeerenstraße (Ausweichroute)', kats: ['grossbeeren'], von: [52.3835, 13.1600], nach: [52.3950, 13.0790],
+    richtungen: ['Richtung Potsdam Zentrum', 'stadtauswärts'], spuren: 1, kapSpur: 800, v0: 50, lkw: 1.5, stadt: true,
+    dtv: [[0, 5626, 4778], [1, 5626, 4778]], form: ['I03_ein', 'I03_aus'],
+    quelle: 'Kordonerhebung 2016: Standort I04 Großbeerenstraße (5.626 / 4.778 Kfz/24h); Ganglinie wie B1 (Annahme).' },
+  { id: 'breitscheid', name: 'Rudolf-Breitscheid-Straße (Ausweichroute)', kats: ['breitscheid'], von: [52.3925, 13.1330], nach: [52.3960, 13.0790],
+    richtungen: ['Richtung Potsdam Zentrum', 'stadtauswärts'], spuren: 1, kapSpur: 650, v0: 40, lkw: 1, stadt: true,
+    dtv: [[0, 3500, 3500], [1, 3500, 3500]], form: ['I03_ein', 'I03_aus'], annahme: true,
+    quelle: 'Annahme: ca. 7.000 Kfz/24h (Querschnitt), Ganglinie wie B1.' }
+];
+const SIM_STRECKE = Object.fromEntries(SIM_STRECKEN.map(s => [s.id, s]));
+
+/* ÖPNV-Grundwerte für Fahrgastzählungen (Annahmen): Fahrgäste/Tag im Querschnitt (beide Richtungen), Fahrten/h je Richtung in der HVZ, Plätze je Fahrzeug */
+const FAHRGAST_BASIS = {
+  s7: { tag: 55000, fahrten: 6, plaetze: 1000, bahn: true, name: 'S-Bahn S7' },
+  re1: { tag: 20000, fahrten: 3, plaetze: 800, bahn: true, name: 'RE1' },
+  rb: { tag: 3000, fahrten: 1, plaetze: 400, bahn: true, name: 'Regionalbahn' },
+  tram: { tag: 7000, fahrten: 6, plaetze: 180, name: 'Straßenbahn' },
+  bus: { tag: 2500, fahrten: 3, plaetze: 90, name: 'Bus' },
+  faehre: { tag: 500, fahrten: 1, plaetze: 70, name: 'Fähre' }
+};
+const PEGEL_POTSDAM = { MW: 97, MHW: 130, HHW: 229, quelle: 'PEGELONLINE (WSV), Pegel Potsdam/Havel, Hauptwerte 2010–2020' };
+
+/* ---------- Ereignistypen der Simulation ---------- */
+const SIM_TYPEN = {
+  keiner: { name: '– keiner –' },
+  spursperrung: { name: 'Spursperrung (Baustelle)', start: 360, dauer: 600, gesperrt: 1, richtung: 'beide', farbe: '#f59e0b' },
+  starkregen: { name: 'Gewitter mit Starkregen', start: 990, dauer: 60, staerke: 45, radius: 4000, farbe: '#3b82f6' },
+  kabel: { name: 'Anschlag auf Kabelschächte', start: 300, dauer: 480, radius: 800, bahn: true, farbe: '#a855f7' },
+  berufsverkehr: { name: 'Verstärkter Berufsverkehr', start: 360, dauer: 210, staerke: 20, farbe: '#ec4899' }
+};
+function typAusName(n) {
+  n = (n || '').toLowerCase();
+  if (/spur|baustell|sperr/.test(n)) return 'spursperrung';
+  if (/regen|gewitter|unwetter/.test(n)) return 'starkregen';
+  if (/kabel|anschlag|sabotage/.test(n)) return 'kabel';
+  if (/berufs|pendler|hvz/.test(n)) return 'berufsverkehr';
+  return 'keiner';
+}
+function normSim(e, sim) {
+  const typ = sim && SIM_TYPEN[sim.typ] ? sim.typ : typAusName(e.name);
+  return Object.assign({ typ, aktiv: false }, SIM_TYPEN[typ], sim && sim.typ === typ ? sim : { typ, aktiv: !!(sim && sim.aktiv) }, { farbe: undefined, name: undefined });
+}
+const zeitTxt = m => { m = Math.max(0, Math.min(1439, Math.floor(m))); return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
+const zeitWert = t => { const [h, mm] = String(t || '0:0').split(':').map(Number); return Math.max(0, Math.min(1439, (h || 0) * 60 + (mm || 0))); };
+
+/* ---------- Geometrie-Hilfen (lokale Meter) ---------- */
+function mAbst(a, b) { const dy = (b[0] - a[0]) * 110540, dx = (b[1] - a[1]) * 111320 * Math.cos(a[0] * Math.PI / 180); return Math.hypot(dx, dy); }
+function abstPunktLinie(p, pts) {
+  let best = Infinity; const c = Math.cos(p[0] * Math.PI / 180);
+  for (let i = 0; i < pts.length - 1; i++) {
+    const ax = (pts[i][1] - p[1]) * 111320 * c, ay = (pts[i][0] - p[0]) * 110540, bx = (pts[i + 1][1] - p[1]) * 111320 * c, by = (pts[i + 1][0] - p[0]) * 110540;
+    const dx = bx - ax, dy = by - ay, l2 = dx * dx + dy * dy;
+    const t = l2 ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / l2)) : 0;
+    best = Math.min(best, Math.hypot(ax + t * dx, ay + t * dy));
+  }
+  return pts.length === 1 ? mAbst(p, pts[0]) : best;
+}
+function abstZuMarkierung(p, mk) { return !mk ? Infinity : mk.typ === 'punkt' ? mAbst(p, mk.pos) : abstPunktLinie(p, mk.pts); }
+function markierungsMitte(mk) { return !mk ? null : mk.typ === 'punkt' ? mk.pos : mk.pts[Math.floor(mk.pts.length / 2)]; }
+
+/* ---------- Netz aufbauen: kürzester Weg entlang der OSM-Linien ---------- */
+function bauePfad(linien, von, nach) {
+  const idx = new Map(), xy = [], adj = [];
+  const knoten = p => { const k = p[0].toFixed(5) + ',' + p[1].toFixed(5); if (!idx.has(k)) { idx.set(k, xy.length); xy.push(p); adj.push([]); } return idx.get(k); };
+  const kante = (a, b) => { if (a === b) return; const w = mAbst(xy[a], xy[b]); adj[a].push([b, w]); adj[b].push([a, w]); };
+  linien.forEach(l => { for (let i = 0; i < l.length - 1; i++) kante(knoten(l[i]), knoten(l[i + 1])); });
+  if (xy.length < 2) return null;
+  // Lücken schließen: Linienenden mit Knoten im Umkreis von 30 m verbinden
+  const raster = new Map(), rk = p => Math.floor(p[0] / 0.0004) + ':' + Math.floor(p[1] / 0.0006);
+  xy.forEach((p, i) => { const k = rk(p); if (!raster.has(k)) raster.set(k, []); raster.get(k).push(i); });
+  xy.forEach((p, i) => {
+    if (adj[i].length > 1) return;
+    const a = Math.floor(p[0] / 0.0004), b = Math.floor(p[1] / 0.0006);
+    for (let da = -1; da <= 1; da++) for (let db = -1; db <= 1; db++) (raster.get((a + da) + ':' + (b + db)) || []).forEach(j => { if (j !== i && mAbst(p, xy[j]) < 30) kante(i, j); });
+  });
+  const naechster = p => { let b = 0, d = Infinity; xy.forEach((q, i) => { const x = mAbst(p, q); if (x < d) { d = x; b = i; } }); return b; };
+  const s = naechster(von), z = naechster(nach);
+  // Dijkstra mit Binärheap
+  const dist = new Float64Array(xy.length).fill(Infinity), vor = new Int32Array(xy.length).fill(-1), heap = [[0, s]]; dist[s] = 0;
+  const push = e => { heap.push(e); let i = heap.length - 1; while (i > 0) { const p = (i - 1) >> 1; if (heap[p][0] <= heap[i][0]) break; [heap[p], heap[i]] = [heap[i], heap[p]]; i = p; } };
+  const pop = () => { const t = heap[0], l = heap.pop(); if (heap.length) { heap[0] = l; let i = 0; for (;;) { const a = 2 * i + 1, b = a + 1; let m = i; if (a < heap.length && heap[a][0] < heap[m][0]) m = a; if (b < heap.length && heap[b][0] < heap[m][0]) m = b; if (m === i) break; [heap[m], heap[i]] = [heap[i], heap[m]]; i = m; } } return t; };
+  while (heap.length) {
+    const [d, u] = pop(); if (d > dist[u]) continue; if (u === z) break;
+    adj[u].forEach(([v, w]) => { if (d + w < dist[v]) { dist[v] = d + w; vor[v] = u; push([d + w, v]); } });
+  }
+  if (!isFinite(dist[z]) || s === z) return null;
+  const pfad = []; for (let u = z; u !== -1; u = vor[u]) pfad.push(xy[u]);
+  return pfad.reverse();
+}
+function zerlege(pfad, zellLaenge) {
+  const cum = [0]; for (let i = 1; i < pfad.length; i++) cum.push(cum[i - 1] + mAbst(pfad[i - 1], pfad[i]));
+  const gesamt = cum[cum.length - 1], n = Math.max(3, Math.floor(gesamt / zellLaenge)), L = gesamt / n;
+  const punktBei = s => { let i = 1; while (i < cum.length - 1 && cum[i] < s) i++; const f = (s - cum[i - 1]) / ((cum[i] - cum[i - 1]) || 1); return [pfad[i - 1][0] + f * (pfad[i][0] - pfad[i - 1][0]), pfad[i - 1][1] + f * (pfad[i][1] - pfad[i - 1][1])]; };
+  const zellen = [];
+  for (let i = 0; i < n; i++) {
+    const s0 = i * L, s1 = (i + 1) * L, pts = [punktBei(s0)];
+    cum.forEach((c, j) => { if (c > s0 && c < s1) pts.push(pfad[j]); });
+    pts.push(punktBei(s1));
+    zellen.push({ pts, mitte: punktBei((s0 + s1) / 2), L, pos: (i + 0.5) / n });
+  }
+  return { zellen, laenge: gesamt };
+}
+let simNetz = null, simNetzUngueltig = true;
+function baueSimNetz() {
+  const strecken = SIM_STRECKEN.map(cfg => {
+    const linien = cfg.kats.flatMap(id => KAT[id] ? objekteVon(KAT[id]).flatMap(o => o.linien || []) : []);
+    let pfad = linien.length ? bauePfad(linien, cfg.von, cfg.nach) : null, ersatz = false;
+    if (!pfad || pfad.length < 2) { pfad = [cfg.von, cfg.nach]; ersatz = true; }
+    const { zellen, laenge } = zerlege(pfad, cfg.v0 / 3.6 * SIM_DT);
+    zellen.forEach(z => {
+      const e = (cfg.engpass || []).find(x => z.pos >= x.ab);
+      z.spuren = cfg.spuren; z.kapSpur = e ? e.kapSpur : cfg.kapSpur; z.v0 = e && e.v0 ? e.v0 : cfg.v0;
+    });
+    return { cfg, id: cfg.id, zellen, n: zellen.length, laenge, ersatz };
+  });
+  simNetz = { strecken, nach: Object.fromEntries(strecken.map(s => [s.id, s])), version: (simNetz ? simNetz.version : 0) + 1 };
+  simNetzUngueltig = false; sensorCache.clear();
+}
+/* Relative Verkehrsmenge entlang der Strecke (Richtung d) bezogen auf den Anfang */
+function dtvBei(cfg, d, pos) {
+  const t = cfg.dtv; let i = 1; while (i < t.length - 1 && t[i][0] < pos) i++;
+  const f = (pos - t[i - 1][0]) / ((t[i][0] - t[i - 1][0]) || 1);
+  return t[i - 1][1 + d] + f * (t[i][1 + d] - t[i - 1][1 + d]);
+}
+
+/* ---------- Aktive Ereignisse vorbereiten ---------- */
+function simEreignisse() {
+  return ereignisse.filter(e => e.sim && e.sim.aktiv && e.sim.typ !== 'keiner').map(e => ({ e, s: e.sim, von: e.sim.start, bis: e.sim.start + e.sim.dauer }));
+}
+const rampe = (m, von, bis, r = 10) => m < von || m >= bis ? 0 : Math.min(1, (m - von + 1) / r, (bis - m) / r);
+function regenBei(pos, m, evs) {
+  let I = 0;
+  evs.forEach(x => {
+    if (x.s.typ !== 'starkregen' || m < x.von || m >= x.bis) return;
+    const p = (m - x.von) / Math.max(1, x.s.dauer), prof = p < 0.2 ? p / 0.2 : p > 0.7 ? (1 - p) / 0.3 : 1;
+    const mitte = markierungsMitte(x.e.markierung), w = mitte ? Math.exp(-Math.pow(mAbst(pos, mitte) / (x.s.radius || 4000), 2)) : 1;
+    I += (x.s.staerke || 0) * Math.max(0.15, prof) * w;
+  });
+  return I;
+}
+function kabelBei(pos, m, evs) { return evs.some(x => x.s.typ === 'kabel' && m >= x.von && m < x.bis && x.e.markierung && mAbst(pos, markierungsMitte(x.e.markierung)) <= (x.s.radius || 800)); }
+
+/* ---------- Pegel (Unterführung: schnelle Senke · Gewässer: träge) ---------- */
+function pegelSerie(o, evs) {
+  const h = new Float32Array(SIM_MIN), unter = (o.pegelTyp || 'unterfuehrung') === 'unterfuehrung';
+  let w = unter ? 0 : PEGEL_POTSDAM.MW, summe = 0;
+  for (let m = 0; m < SIM_MIN; m++) {
+    const I = regenBei(o.pos, m, evs);
+    if (unter) { w += 1.75 * Math.max(0, I - 12) / 60; w -= I < 12 ? 0.6 : 0.1; w = Math.max(0, w); }
+    else { summe += I / 60; const ziel = PEGEL_POTSDAM.MW + 0.12 * summe; w += (ziel - w) / 180; }
+    h[m] = w;
+  }
+  return h;
+}
+
+/* ---------- Kernmodell ---------- */
+function simuliere(mitEreignissen) {
+  const netz = simNetz, evs = mitEreignissen ? simEreignisse() : [];
+  const pegelSensoren = mitEreignissen ? alleSensoren().filter(s => s.k.sensorTyp === 'pegel' && (s.o.pegelTyp || 'unterfuehrung') === 'unterfuehrung') : [];
+  const pegel = {}; pegelSensoren.forEach(s => { pegel[s.o.key] = pegelSerie(s.o, evs); });
+  const erg = {};
+  const zust = netz.strecken.map(st => {
+    const cfg = st.cfg, n = st.n;
+    // räumliche Zuordnung der Ereignisse zu Zellen (einmal je Lauf)
+    const bezug = evs.map(x => {
+      const mk = x.e.markierung, im = new Uint8Array(n);
+      st.zellen.forEach((z, i) => {
+        if (x.s.typ === 'spursperrung' && mk) im[i] = abstZuMarkierung(z.mitte, mk) <= (mk.typ === 'punkt' ? 100 : 35) ? 1 : 0;
+        if (x.s.typ === 'kabel' && mk) im[i] = cfg.stadt && mAbst(z.mitte, markierungsMitte(mk)) <= (x.s.radius || 800) ? 1 : 0;
+      });
+      return im;
+    });
+    const unterZellen = pegelSensoren.map(s => st.zellen.map(z => abstPunktLinie(s.o.pos, z.pts) <= 60));
+    const regenGew = st.zellen.map(z => z.mitte);
+    const richt = [0, 1].map(d => {
+      const ordn = d === 0 ? st.zellen : st.zellen.slice().reverse();
+      const rel = ordn.map(z => dtvBei(cfg, d, d === 0 ? z.pos : z.pos) / dtvBei(cfg, d, d === 0 ? 0 : 1));
+      const aus = new Float64Array(n), inj = new Float64Array(n);
+      for (let i = 0; i < n - 1; i++) { const a = rel[i], b = rel[i + 1]; if (b < a) aus[i] = 1 - b / a; else inj[i + 1] = b - a; }
+      return { d, ordn, aus, inj, N: new Float64Array(n), Q0: 0, anteil: 0, extra: 0,
+        cap: new Float64Array(n), vr: new Float64Array(n), wr: new Float64Array(n), Nmax: new Float64Array(n), vfrei: new Float64Array(n),
+        q: new Float32Array(SIM_MIN * n), v: new Float32Array(SIM_MIN * n), k: new Float32Array(SIM_MIN * n), warte: new Float32Array(SIM_MIN), tt: new Float32Array(SIM_MIN), tt0: 0 };
+    });
+    richt.forEach(r => { r.tt0 = r.ordn.reduce((s, z) => s + z.L / (z.v0 / 3.6), 0); });
+    erg[st.id] = { richt, n };
+    return { st, cfg, bezug, unterZellen, regenGew, richt };
+  });
+  const send = new Float64Array(2048), recv = new Float64Array(2048), acc = new Float64Array(2048), dens = new Float64Array(2048);
+  for (let m = 0; m < SIM_MIN; m++) {
+    // Nachfragefaktoren
+    let fNachfrage = 1;
+    evs.forEach(x => {
+      if (x.s.typ === 'berufsverkehr') fNachfrage *= 1 + (x.s.staerke || 0) / 100 * rampe(m, x.von, x.bis, 20);
+      if (x.s.typ === 'kabel' && x.s.bahn) fNachfrage *= 1 + 0.06 * rampe(m, x.von, x.bis, 30);
+    });
+    // Ausweichverkehr aus der Vorminute verteilen
+    zust.forEach(z => z.richt.forEach(r => { r.extra = 0; }));
+    zust.forEach(z => {
+      const cfg = z.cfg;
+      z.richt.forEach(r => {
+        const basis = dtvBei(cfg, r.d, r.d === 0 ? 0 : 1) * gangAnteil(cfg.form[r.d], m) * (cfg.stadt ? fNachfrage : 1 + (fNachfrage - 1) * 0.5) / 3600;
+        r.dem = basis * (1 - r.anteil);
+        (cfg.umleitung || []).forEach(([ziel, w]) => { const zz = zust.find(q => q.st.id === ziel); if (zz) zz.richt[r.d].extra += basis * r.anteil * w; });
+      });
+    });
+    zust.forEach(z => {
+      const { st, cfg } = z, n = st.n;
+      z.richt.forEach(r => {
+        // Zellparameter für diese Minute
+        for (let j = 0; j < n; j++) {
+          const zl = r.ordn[j], i0 = r.d === 0 ? j : n - 1 - j;
+          let spuren = zl.spuren, kap = zl.spuren * zl.kapSpur, v = zl.v0;
+          const I = evs.length ? regenBei(z.regenGew[i0], m, evs) : 0;
+          if (I > 0) { kap *= 1 - 0.15 * Math.min(1, I / 30); v *= 1 - 0.25 * Math.min(1, I / 30); }
+          evs.forEach((x, ei) => {
+            if (!z.bezug[ei][i0] || m < x.von || m >= x.bis) return;
+            if (x.s.typ === 'kabel') kap *= 0.55;
+            if (x.s.typ === 'spursperrung' && (x.s.richtung === 'beide' || Number(x.s.richtung) === r.d)) {
+              const rest = spuren - (Number(x.s.gesperrt) || 1);
+              kap = rest > 0 ? rest * zl.kapSpur * 0.9 : 0.45 * zl.kapSpur; v = Math.min(v, 30);
+            }
+          });
+          z.unterZellen.forEach((uz, pi) => { if (uz[i0] && pegel[pegelSensoren[pi].o.key][m] >= 15) kap = 0; });
+          r.cap[j] = kap / 3600; r.vfrei[j] = v;
+          r.vr[j] = Math.min(1, v / 3.6 * SIM_DT / zl.L); r.wr[j] = Math.min(1, 5 * SIM_DT / zl.L);
+          r.Nmax[j] = spuren * zl.L * 0.14;
+        }
+        acc.fill(0, 0, n); dens.fill(0, 0, n);
+        const zufluss = r.dem + r.extra;
+        for (let s = 0; s < SIM_SCHRITTE; s++) {
+          for (let j = 0; j < n; j++) { send[j] = Math.min(r.N[j] * r.vr[j], r.cap[j] * SIM_DT); recv[j] = Math.max(0, Math.min(r.cap[j] * SIM_DT, (r.Nmax[j] - r.N[j]) * r.wr[j])); }
+          r.Q0 += zufluss * SIM_DT;
+          const yin = Math.min(r.Q0, recv[0]); r.Q0 -= yin;
+          const neu = r.N; neu[0] += yin;
+          for (let j = 0; j < n; j++) {
+            let geht = send[j], rein = 0;
+            if (j < n - 1) { const durch = send[j] * (1 - r.aus[j]); rein = Math.min(durch, recv[j + 1]); geht = durch > 0 ? send[j] * rein / durch : 0; }
+            neu[j] -= geht; acc[j] += geht;
+            if (j < n - 1) neu[j + 1] += rein;
+          }
+          for (let j = 1; j < n; j++) if (r.inj[j]) neu[j] = Math.min(r.Nmax[j], neu[j] + r.inj[j] * r.dem * SIM_DT);
+          for (let j = 0; j < n; j++) dens[j] += neu[j];
+        }
+        // Minutenwerte speichern
+        let tt = 0;
+        for (let j = 0; j < n; j++) {
+          const zl = r.ordn[j], q = acc[j] * 60, kk = dens[j] / SIM_SCHRITTE / (zl.L / 1000) / zl.spuren;
+          let v = kk > 0.5 ? Math.min(r.vfrei[j], q / (kk * zl.spuren)) : r.vfrei[j];
+          if (r.cap[j] === 0) v = 0;
+          const o = m * n + j; r.q[o] = q; r.k[o] = kk; r.v[o] = v;
+          tt += zl.L / Math.max(1.5, v / 3.6);
+        }
+        tt += r.Q0 / Math.max(0.05, r.cap[0]);
+        r.tt[m] = tt; r.warte[m] = r.Q0;
+        // Ausweichanteil anpassen (Verlustzeit > 15 %)
+        const ziel = cfg.umleitung ? Math.max(0, Math.min(0.4, 0.6 * (tt / r.tt0 - 1.15))) : 0;
+        r.anteil += (ziel - r.anteil) * 0.1;
+      });
+    });
+  }
+  return { strecken: erg, pegel, evs };
+}
+
+/* ---------- Sensoren ---------- */
+const SENSOR_METRIK = {
+  q: { label: 'Verkehrsstärke', einheit: 'Kfz/h', st: 0 }, v: { label: 'Geschwindigkeit', einheit: 'km/h', st: 0 },
+  belegung: { label: 'Belegung', einheit: '%', st: 1 }, lkw: { label: 'Lkw-Anteil', einheit: '%', st: 1 },
+  rueckstau: { label: 'Rückstau', einheit: 'm', st: 0 }, rad: { label: 'Radverkehr', einheit: 'Rad/h', st: 0 },
+  reisezeit: { label: 'Reisezeit (±1 km)', einheit: 'min', st: 1 }, verlust: { label: 'Verlustzeit', einheit: 'min', st: 1 },
+  meldungen: { label: 'Meldungen', einheit: '/h', st: 0 },
+  pegel: { label: 'Wasserstand', einheit: 'cm', st: 1 }, regen: { label: 'Niederschlag', einheit: 'mm/h', st: 1 },
+  fahrgaeste: { label: 'Fahrgäste', einheit: '/h', st: 0 }, auslastung: { label: 'Auslastung', einheit: '%', st: 0 }
+};
+const SENSOR_ANZEIGE = {
+  schleife: ['q', 'v', 'belegung'], radar: ['v', 'q', 'lkw'], video: ['q', 'rueckstau', 'rad'], bt: ['reisezeit', 'verlust'],
+  fcd: ['v', 'reisezeit'], crowd: ['meldungen'], pegel: ['pegel', 'regen'], fahrgast: ['fahrgaeste', 'auslastung']
+};
+const STATUS = { ok: { farbe: '#16a34a', text: 'normal' }, warn: { farbe: '#d97706', text: 'Warnung' }, alarm: { farbe: '#dc2626', text: 'Alarm' }, off: { farbe: '#6b7280', text: 'keine Daten' } };
+function rauschen(key, m, salt) { let h = 2166136261 ^ salt; const s = key + ':' + m; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return ((h >>> 0) / 4294967295) * 2 - 1; }
+function alleSensoren() { return KATEGORIEN.filter(k => k.sensorTyp).flatMap(k => objekteVon(k).filter(o => o.pos).map(o => ({ k, o }))); }
+const sensorCache = new Map();
+function sensorBezug(k, o) {
+  const ck = o.key + '|' + o.pos.join(',') + '|' + (simNetz ? simNetz.version : 0);
+  if (sensorCache.has(ck)) return sensorCache.get(ck);
+  let b = null;
+  if (k.sensorTyp === 'fahrgast') {
+    let best = { d: 300 };
+    KATEGORIEN.filter(x => x.oepnv && karte.hasLayer(x.layer) || x.oepnv).forEach(x => objekteVon(x).forEach(lo => (lo.linien || []).forEach(l => {
+      const d = abstPunktLinie(o.pos, l); if (d < best.d) best = { d, kat: x, linie: lo.name };
+    })));
+    if (best.kat) { const art = best.kat.id === 's7' ? 's7' : best.kat.id === 're1' ? 're1' : best.kat.id === 'rb' ? 'rb' : /tram/.test(best.kat.routeTyp) ? 'tram' : best.kat.routeTyp === 'ferry' ? 'faehre' : 'bus'; b = { oepnv: art, linie: best.linie, d: best.d }; }
+    else b = { oepnv: 'bus', linie: null, d: null };
+  } else if (k.sensorTyp !== 'pegel' && simNetz) {
+    let best = { d: 80 };
+    simNetz.strecken.forEach(st => st.zellen.forEach((z, i) => { const d = abstPunktLinie(o.pos, z.pts); if (d < best.d) best = { d, st, i }; }));
+    if (best.st) b = { st: best.st, i: best.i, d: best.d };
+  }
+  sensorCache.set(ck, b); return b;
+}
+/* Messwerte eines Sensors zur Minute m (R = Simulationsergebnis) */
+function messung(k, o, m, R) {
+  const typ = k.sensorTyp, evs = R.evs, x = {}; let status = 'ok';
+  if (kabelBei(o.pos, m, evs)) return { x: {}, status: 'off', grund: 'Ausfall (Kabelschacht)' };
+  const nz = salt => rauschen(o.key, m, salt);
+  if (typ === 'pegel') {
+    const unter = (o.pegelTyp || 'unterfuehrung') === 'unterfuehrung';
+    const h = R.pegel[o.key] ? R.pegel[o.key][m] : pegelSerie(o, evs)[m];
+    x.pegel = Math.max(0, h + (unter ? Math.abs(nz(1)) * 0.3 : nz(1) * 0.5)); x.regen = Math.max(0, regenBei(o.pos, m, evs) + (nz(2) > 0.97 ? 0.2 : 0));
+    status = unter ? (x.pegel >= 15 ? 'alarm' : x.pegel >= 5 ? 'warn' : 'ok') : (x.pegel >= 180 ? 'alarm' : x.pegel >= PEGEL_POTSDAM.MHW ? 'warn' : 'ok');
+    return { x, status, grund: unter && x.pegel >= 15 ? 'Unterführung gesperrt' : '' };
+  }
+  const I = regenBei(o.pos, m, evs);
+  if (typ === 'fahrgast') {
+    const b = sensorBezug(k, o), fb = FAHRGAST_BASIS[b.oepnv];
+    let f = 1;
+    evs.forEach(ev => {
+      if (ev.s.typ === 'berufsverkehr') f *= 1 + 0.8 * (ev.s.staerke || 0) / 100 * rampe(m, ev.von, ev.bis, 20);
+      if (ev.s.typ === 'kabel' && ev.s.bahn && m >= ev.von && m < ev.bis && ev.e.markierung && mAbst(o.pos, markierungsMitte(ev.e.markierung)) < 5000) f = fb.bahn ? 0 : f * (1 + 0.35 * rampe(m, ev.von, ev.bis, 20));
+    });
+    f *= 1 + 0.12 * Math.min(1, I / 30);
+    x.fahrgaeste = Math.max(0, fb.tag * gangAnteil('OEPNV', m) * f * (1 + 0.06 * nz(3)));
+    const kap = fb.fahrten * 2 * fb.plaetze * (m < 360 || m > 1260 ? 0.5 : 1);
+    x.auslastung = f === 0 ? 0 : 100 * x.fahrgaeste / kap;
+    status = f === 0 ? 'alarm' : x.auslastung >= 100 ? 'alarm' : x.auslastung >= 80 ? 'warn' : 'ok';
+    return { x, status, grund: f === 0 ? 'Zugausfall' : '' };
+  }
+  const b = sensorBezug(k, o);
+  if (!b) {   // nicht auf dem Simulationsnetz: Nebenstraße mit Grundlast
+    const fr = 1 - 0.25 * Math.min(1, I / 30);
+    x.q = 4000 * 2 * gangAnteil('I03_ein', m) * (1 + 0.08 * nz(4)); x.v = Math.max(5, 45 * fr + 2 * nz(5)); x.belegung = x.q / 45 / 1.6 * 0.65;
+    x.lkw = 3 + nz(6); x.rueckstau = 0; x.rad = 120 * gangAnteil('RAD', m) * 24 * (1 - 0.75 * Math.min(1, I / 20));
+    x.reisezeit = 2 / x.v * 60; x.verlust = Math.max(0, x.reisezeit - 2 / 45 * 60); x.meldungen = 0;
+    return { x, status: 'ok', grund: 'nicht auf dem Simulationsnetz (Grundlast Nebenstraße)' };
+  }
+  const st = b.st, n = st.n, E = R.strecken[st.id], cfg = st.cfg;
+  const dirs = o.richtung === 0 || o.richtung === 1 || o.richtung === '0' || o.richtung === '1' ? [Number(o.richtung)] : [0, 1];
+  let q = 0, vq = 0, vMin = Infinity, beleg = 0, verh = Infinity;
+  dirs.forEach(d => {
+    const r = E.richt[d], j = d === 0 ? b.i : n - 1 - b.i, off = m * n + j, zl = r.ordn[j];
+    const qq = r.q[off], vv = r.v[off]; q += qq; vq += vv * Math.max(1, qq); vMin = Math.min(vMin, vv);
+    beleg = Math.max(beleg, Math.min(98, r.k[off] * 6.5 / 10)); verh = Math.min(verh, vv / zl.v0);
+  });
+  const vMittel = vq / dirs.reduce((s, d) => s + Math.max(1, E.richt[d].q[m * n + (d === 0 ? b.i : n - 1 - b.i)]), 0);
+  x.q = Math.max(0, q * (1 + 0.05 * nz(7))); x.v = Math.max(0, vMittel + 1.5 * nz(8)); x.belegung = Math.max(0, beleg + nz(9));
+  x.lkw = Math.max(0, cfg.lkw * (0.8 + 0.4 * gangAnteil('I05_ein', m) * 24 / 1.6) + 0.6 * nz(10));
+  x.rad = typ === 'video' ? Math.max(0, 150 * gangAnteil('RAD', m) * 24 / 1 * (1 - 0.75 * Math.min(1, I / 20)) * (1 + 0.1 * nz(11)) / 8) : 0;
+  // Rückstau, Reisezeit, Meldungen je Richtung
+  let rueck = 0, rz = 0, rz0 = 0, meld = 0;
+  dirs.forEach(d => {
+    const r = E.richt[d], j0 = d === 0 ? b.i : n - 1 - b.i; let lauf = 0, j = j0;
+    for (; j >= 0; j--) { if (r.v[m * n + j] < 0.4 * r.ordn[j].v0) lauf += r.ordn[j].L; else break; }
+    if (j < 0) lauf += r.warte[m] / (r.ordn[0].spuren * 0.14);   // Stau reicht bis an den Streckenanfang
+    rueck = Math.max(rueck, lauf);
+    let t = 0, t0 = 0, s = 0; for (let j = 0; j < n; j++) { const dd = Math.abs(j - j0) * r.ordn[j].L; if (dd <= 1000) { t += r.ordn[j].L / Math.max(1.5, r.v[m * n + j] / 3.6); t0 += r.ordn[j].L / (r.ordn[j].v0 / 3.6); s++; } }
+    if (t / 60 > rz) { rz = t / 60; rz0 = t0 / 60; }
+    for (let j = 0; j < n; j++) if (r.v[m * n + j] < 0.4 * r.ordn[j].v0 && Math.abs(j - j0) * r.ordn[j].L <= 1500) meld += r.ordn[j].L / 250;
+  });
+  x.rueckstau = Math.round(rueck); x.reisezeit = rz * (1 + 0.03 * nz(12)); x.verlust = Math.max(0, x.reisezeit - rz0);
+  x.meldungen = Math.max(0, Math.floor(meld + (I > 25 ? 1.5 : 0) + (nz(13) > 0.92 ? 1 : 0)));
+  if (typ === 'bt' || typ === 'fcd') status = x.reisezeit / Math.max(0.1, rz0) > 2 ? 'alarm' : x.reisezeit / Math.max(0.1, rz0) > 1.3 ? 'warn' : 'ok';
+  else if (typ === 'crowd') status = x.meldungen >= 5 ? 'alarm' : x.meldungen >= 2 ? 'warn' : 'ok';
+  else if (typ === 'video') status = x.rueckstau > 300 ? 'alarm' : x.rueckstau > 100 ? 'warn' : verh < 0.4 ? 'warn' : 'ok';
+  else status = verh < 0.4 ? 'alarm' : verh < 0.7 ? 'warn' : 'ok';
+  return { x, status, grund: '' };
+}
+const fmtWert = (key, w) => w == null || isNaN(w) ? '–' : (key === 'reisezeit' || key === 'verlust' || key === 'regen' || key === 'lkw') ? w.toFixed(1).replace('.', ',') : Math.round(w).toLocaleString('de-DE');
+
+/* ---------- Ablaufsteuerung ---------- */
+let simR = null, simRB = null, simZeit = 450, simLaeuft = null, simTimer = null, simAlarme = [];
+try { const z = Number(localStorage.getItem('pko_simzeit')); if (z >= 0 && z < SIM_MIN) simZeit = z; } catch (e) { /* egal */ }
+function simPlanen(netzNeu = false) {
+  if (netzNeu) simNetzUngueltig = true;
+  clearTimeout(simTimer); simTimer = setTimeout(simBerechnen, 350);
+}
+function simBerechnen() {
+  if (typeof ereignisse === 'undefined') return;
+  const neuNetz = simNetzUngueltig || !simNetz;
+  if (neuNetz) { baueSimNetz(); simRB = null; zeichneLage(); }
+  if (!simRB) simRB = simuliere(false);
+  simR = simuliere(true);
+  berechneAlarme(); zeigeZeitMarken(); zeigeZeit(simZeit, true);
+}
+function berechneAlarme() {
+  simAlarme = [];
+  simR.evs.forEach(x => {
+    simAlarme.push({ m: x.von, art: 'ev', text: `<b>${idxVon(x.e)}</b> ${esc(x.e.name)} beginnt` });
+    if (x.bis < SIM_MIN) simAlarme.push({ m: x.bis, art: 'ev', text: `<b>${idxVon(x.e)}</b> ${esc(x.e.name)} endet` });
+  });
+  alleSensoren().forEach(({ k, o }) => {
+    // Statuswechsel erst melden, wenn der neue Zustand mind. 3 Minuten anhält (kein Flackern durch Messrauschen)
+    const reihe = []; for (let m = 0; m < SIM_MIN; m++) reihe.push(messung(k, o, m, simR));
+    let vor = 'ok';
+    for (let m = 0; m < SIM_MIN; m++) {
+      const r = reihe[m];
+      if (r.status !== vor && (r.status === 'off' || [1, 2].every(d => !reihe[m + d] || reihe[m + d].status === r.status))) {
+        const haupt = SENSOR_ANZEIGE[k.sensorTyp][0], w = r.x[haupt];
+        simAlarme.push({ m, art: r.status, key: o.key, kat: k.id,
+          text: `${esc(o.name)}: <b>${STATUS[r.status].text}</b>${r.status !== 'off' && w != null ? ` (${fmtWert(haupt, w)} ${SENSOR_METRIK[haupt].einheit})` : ''}${r.grund ? ' · ' + esc(r.grund) : ''}` });
+        vor = r.status;
+      }
+    }
+  });
+  simAlarme.sort((a, b) => a.m - b.m);
+}
+
+/* ---------- Karte: Verkehrslage und Sensorwerte ---------- */
+karte.createPane('simlage').style.zIndex = 440;
+karte.createPane('simwerte').style.zIndex = 650;
+const LAGE_LAYER = L.layerGroup(), WERTE_LAYER = L.layerGroup().addTo(karte);
+let lageLinien = [];
+function zeichneLage() {
+  LAGE_LAYER.clearLayers(); lageLinien = [];
+  if (!simNetz) return;
+  simNetz.strecken.forEach(st => st.zellen.forEach((z, i) => {
+    const l = L.polyline(z.pts, { pane: 'simlage', color: '#16a34a', weight: 7, opacity: .85, lineCap: 'butt', interactive: true });
+    l.bindTooltip(() => lageTooltip(st, i), { sticky: true, className: 'info-tt', direction: 'top', opacity: 1 });
+    l.addTo(LAGE_LAYER); lageLinien.push({ st, i, l, farbe: null });
+  }));
+}
+function lageFarbe(verh) { return verh <= 0.01 ? '#7f1d1d' : verh < 0.3 ? '#dc2626' : verh < 0.5 ? '#f97316' : verh < 0.75 ? '#eab308' : '#16a34a'; }
+function lageTooltip(st, i) {
+  if (!simR) return '';
+  const m = Math.floor(simZeit), E = simR.strecken[st.id], n = st.n;
+  const zeilen = [0, 1].map(d => { const j = d === 0 ? i : n - 1 - i, o = m * n + j, r = E.richt[d];
+    return `${esc(st.cfg.richtungen[d])}: <b>${Math.round(r.v[o])} km/h</b>, ${Math.round(r.q[o]).toLocaleString('de-DE')} Kfz/h`; }).join('<br>');
+  return `<span class="typ">Verkehrslage ${zeitTxt(m)}</span><b class="titel">${esc(st.cfg.name)}</b>${zeilen}<span class="quelle">${esc(st.cfg.quelle)}${st.ersatz ? ' · Geometrie vereinfacht (OSM-Linie noch nicht geladen)' : ''}</span>`;
+}
+function aktualisiereLage(m) {
+  if (!simR || !karte.hasLayer(LAGE_LAYER)) return;
+  lageLinien.forEach(x => {
+    const E = simR.strecken[x.st.id]; if (!E) return; const n = x.st.n;
+    const verh = Math.min(...[0, 1].map(d => { const j = d === 0 ? x.i : n - 1 - x.i; return E.richt[d].v[m * n + j] / E.richt[d].ordn[j].v0; }));
+    const f = lageFarbe(verh); if (f !== x.farbe) { x.l.setStyle({ color: f }); x.farbe = f; }
+  });
+}
+function aktualisiereWerte(m) {
+  WERTE_LAYER.clearLayers();
+  if (!simR) return;
+  alleSensoren().forEach(({ k, o }) => {
+    if (!karte.hasLayer(k.layer)) return;
+    const r = messung(k, o, m, simR), haupt = SENSOR_ANZEIGE[k.sensorTyp][0];
+    const txt = r.status === 'off' ? 'offline' : `${fmtWert(haupt, r.x[haupt])} ${SENSOR_METRIK[haupt].einheit}`;
+    const mk = L.marker(o.pos, { pane: 'simwerte', icon: L.divIcon({ className: 'sim-wert', iconSize: [0, 0], html: `<span style="background:${STATUS[r.status].farbe}">${txt}</span>` }) });
+    mk.bindTooltip(() => sensorTooltip(k, o), { className: 'info-tt', direction: 'top', offset: [40, -12], opacity: 1 });
+    mk.on('click', ev => { L.DomEvent.stop(ev); oeffneSensor(k, o); });
+    mk.addTo(WERTE_LAYER);
+  });
+}
+function sensorTooltip(k, o) {
+  const r = messung(k, o, Math.floor(simZeit), simR);
+  const werte = r.status === 'off' ? 'Keine Daten' : SENSOR_ANZEIGE[k.sensorTyp].map(key => `${SENSOR_METRIK[key].label}: <b>${fmtWert(key, r.x[key])} ${SENSOR_METRIK[key].einheit}</b>`).join('<br>');
+  return `<span class="typ">${esc(k.name)}</span><span class="typ" style="background:${STATUS[r.status].farbe}33">${STATUS[r.status].text}</span><b class="titel">${esc(o.name)}</b>${werte}${r.grund ? `<br><i>${esc(r.grund)}</i>` : ''}<span class="quelle">${zeitTxt(simZeit)} · Klick: Messwerte und Verlauf</span>`;
+}
+karte.on('layeradd layerremove', ev => { if (KATEGORIEN.some(k => k.sensorTyp && k.layer === ev.layer)) aktualisiereWerte(Math.floor(simZeit)); });
+
+/* ---------- Zeitleiste ---------- */
+const zRegler = document.getElementById('zRegler'), zUhr = document.getElementById('zUhr'), zPlay = document.getElementById('zPlay'), zTempo = document.getElementById('zTempo');
+function zeigeZeit(t, voll = false) {
+  const alt = Math.floor(simZeit); simZeit = Math.max(0, Math.min(SIM_MIN - 1, t)); const m = Math.floor(simZeit);
+  zRegler.value = m; zUhr.textContent = zeitTxt(m);
+  zRegler.style.setProperty('--p', (m / (SIM_MIN - 1) * 100) + '%');
+  if (!simR || (!voll && m === alt)) return;
+  aktualisiereLage(m); aktualisiereWerte(m); aktualisiereAlarmListe(m);
+  if (rechtsModus === 'sensor' && document.body.classList.contains('rechts-offen')) aktualisiereSensorPanel(m);
+  try { localStorage.setItem('pko_simzeit', String(m)); } catch (e) { /* egal */ }
+}
+function zeigeZeitMarken() {
+  const box = document.getElementById('zMarken'); box.innerHTML = '';
+  if (!simR) return;
+  simR.evs.forEach(x => {
+    const d = document.createElement('div'); d.className = 'z-marke';
+    d.style.left = (x.von / SIM_MIN * 100) + '%'; d.style.width = (Math.max(4, Math.min(SIM_MIN, x.bis) - x.von) / SIM_MIN * 100) + '%';
+    d.style.background = SIM_TYPEN[x.s.typ].farbe; d.title = `${idxVon(x.e)} ${x.e.name}: ${zeitTxt(x.von)}–${zeitTxt(Math.min(1439, x.bis))}`;
+    d.onclick = () => zeigeZeit(x.von, true);
+    box.appendChild(d);
+  });
+}
+zRegler.addEventListener('input', () => { stopSim(); zeigeZeit(Number(zRegler.value)); });
+function stopSim() { if (simLaeuft) { clearInterval(simLaeuft); simLaeuft = null; zPlay.textContent = '▶'; zPlay.title = 'Abspielen'; } }
+zPlay.onclick = () => {
+  if (simLaeuft) return stopSim();
+  if (simZeit >= SIM_MIN - 1) zeigeZeit(0);
+  zPlay.textContent = '❚❚'; zPlay.title = 'Anhalten';
+  simLaeuft = setInterval(() => { const t = simZeit + Number(zTempo.value) / 10; if (t >= SIM_MIN - 1) { zeigeZeit(SIM_MIN - 1); stopSim(); } else zeigeZeit(t); }, 100);
+};
+document.getElementById('zLage').addEventListener('change', ev => { if (ev.target.checked) { LAGE_LAYER.addTo(karte); lageLinien.forEach(x => { x.farbe = null; }); aktualisiereLage(Math.floor(simZeit)); } else karte.removeLayer(LAGE_LAYER); });
+if (document.getElementById('zLage').checked) LAGE_LAYER.addTo(karte);
+
+/* ---------- Alarmprotokoll (Tab „Ereignisse“) ---------- */
+function aktualisiereAlarmListe(m) {
+  const box = document.getElementById('alarmListe'); if (!box) return;
+  document.getElementById('alarmZeit').textContent = zeitTxt(m);
+  const bis = simAlarme.filter(a => a.m <= m).slice(-40).reverse();
+  box.innerHTML = bis.length ? bis.map(a => `<div class="alarm ${a.art}"${a.key ? ` data-key="${esc(a.key)}" data-kat="${a.kat}"` : ''}><span class="z">${zeitTxt(a.m)}</span><span>${a.text}</span></div>`).join('')
+    : `<div class="leer-hinweis">${alleSensoren().length ? 'Bis hierhin keine Auffälligkeiten.' : 'Noch keine Sensoren gesetzt (Bestandsanalyse → Sensorkonzept → „+“).'}</div>`;
+  box.querySelectorAll('[data-key]').forEach(d => d.onclick = () => { const k = KAT[d.dataset.kat], o = k && objekteVon(k).find(x => x.key === d.dataset.key); if (o) { oeffneSensor(k, o); karte.panTo(o.pos); } });
+}
+
+/* ---------- Rechte Leiste: Sensoransicht ---------- */
+let rechtsModus = 'ereignis', aktiverSensor = null, sensorChart = null;
+function oeffneSensor(k, o) {
+  rechtsModus = 'sensor'; aktiverSensor = { kat: k.id, key: o.key };
+  document.body.classList.add('rechts-verfuegbar'); renderRechts(); setzeRechts(true);
+}
+function findeSensor() { const k = aktiverSensor && KAT[aktiverSensor.kat]; const o = k && objekteVon(k).find(x => x.key === aktiverSensor.key); return o ? { k, o } : null; }
+function renderSensorRechts() {
+  const s = findeSensor(), inh = document.getElementById('rInhalt');
+  document.getElementById('rechts').classList.add('sensor-modus');
+  if (!s) { document.getElementById('rTitel').textContent = 'Sensor'; inh.innerHTML = '<div class="r-leer">Dieser Sensor existiert nicht mehr.</div>'; return; }
+  const { k, o } = s, typ = k.sensorTyp, b = sensorBezug(k, o);
+  document.getElementById('rIdx').textContent = k.symbol || '◉';
+  document.getElementById('rIdx').style.background = k.farbe;
+  document.getElementById('rTitel').textContent = o.name;
+  let lage = '';
+  if (typ === 'pegel') lage = (o.pegelTyp || 'unterfuehrung') === 'unterfuehrung' ? 'Unterführung / Senke: Warnung ab 5 cm, Sperrung ab 15 cm (sperrt Simulationsstrecken im Umkreis von 60 m).' : `Gewässerpegel. Grundwert = Mittelwasser ${PEGEL_POTSDAM.MW} cm (${PEGEL_POTSDAM.quelle}). Warnung ab MHW ${PEGEL_POTSDAM.MHW} cm. <span id="pegelLive"></span>`;
+  else if (typ === 'fahrgast') lage = b.linie ? `Zählt auf: <b>${esc(b.linie)}</b> (${FAHRGAST_BASIS[b.oepnv].name}), ${Math.round(b.d)} m entfernt. Grundwerte: Annahme ${FAHRGAST_BASIS[b.oepnv].tag.toLocaleString('de-DE')} Fahrgäste/Tag im Querschnitt.` : 'Keine ÖPNV-Linie im Umkreis von 300 m gefunden, es wird ein Bus-Querschnitt angenommen.';
+  else lage = b ? `Strecke: <b>${esc(b.st.cfg.name)}</b> (${Math.round(b.d)} m entfernt)<br><span class="optional">${esc(b.st.cfg.quelle)}</span>` : 'Nicht auf dem Simulationsnetz: Grundlast einer Nebenstraße (ca. 8.000 Kfz/24h). Für Ereigniswirkungen auf B1, L40, A115, Großbeeren- oder Breitscheidstraße setzen.';
+  const richtungsWahl = b && b.st ? `<label class="r-feld">Fahrtrichtung<select data-s="richtung"><option value="beide"${o.richtung == null || o.richtung === 'beide' ? ' selected' : ''}>beide Richtungen</option>${b.st.cfg.richtungen.map((r, d) => `<option value="${d}"${String(o.richtung) === String(d) ? ' selected' : ''}>${esc(r)}</option>`).join('')}</select></label>` : '';
+  const pegelWahl = typ === 'pegel' ? `<label class="r-feld">Pegelart<select data-s="pegelTyp"><option value="unterfuehrung"${(o.pegelTyp || 'unterfuehrung') === 'unterfuehrung' ? ' selected' : ''}>Unterführung / Senke</option><option value="gewaesser"${o.pegelTyp === 'gewaesser' ? ' selected' : ''}>Gewässer (Havel/Nuthe)</option></select></label>` : '';
+  inh.innerHTML = `
+    <div class="s-status" id="sStatus"></div>
+    <div class="s-werte" id="sWerte"></div>
+    <div class="s-chart"><canvas id="sChart"></canvas></div>
+    <div class="s-legende">Durchgezogen: Simulation mit ausgelösten Ereignissen · gestrichelt: Normalbetrieb · senkrechte Linie: aktuelle Uhrzeit</div>
+    ${richtungsWahl}${pegelWahl}
+    <div class="r-feld">Lage<div class="s-info">${lage}</div></div>
+    <div class="markierung-box"><button data-sa="csv">⭳ Messdaten als CSV</button><button data-sa="edit">✎ Bearbeiten</button><button data-sa="sv">👁 Street View</button><button data-sa="zeigen">In Karte zeigen</button></div>`;
+  inh.querySelectorAll('[data-s]').forEach(el => el.addEventListener('change', () => {
+    const v = el.value; aendereObjekt(k, o, { [el.dataset.s]: v === 'beide' || isNaN(Number(v)) ? v : Number(v) });
+    sensorCache.clear(); if (el.dataset.s === 'pegelTyp') simPlanen(); else { berechneAlarme(); zeigeZeit(simZeit, true); }
+    const neu = findeSensor(); if (neu) { aktiverSensor.key = neu.o.key; renderSensorRechts(); }
+  }));
+  inh.querySelector('[data-sa=csv]').onclick = () => sensorCsv(k, o);
+  inh.querySelector('[data-sa=edit]').onclick = () => bearbeiteObjekt(k, o);
+  inh.querySelector('[data-sa=sv]').onclick = () => zeigeStreetView(o.pos, o.name);
+  inh.querySelector('[data-sa=zeigen]').onclick = () => karte.setView(o.pos, Math.max(karte.getZoom(), 16));
+  if (typ === 'pegel' && o.pegelTyp === 'gewaesser') fetch('https://www.pegelonline.wsv.de/webservices/rest-api/v2/stations/POTSDAM/W/currentmeasurement.json')
+    .then(r => r.json()).then(j => { const el = document.getElementById('pegelLive'); if (el) el.innerHTML = `Aktuell laut PEGELONLINE (live): <b>${Math.round(j.value)} cm</b> (${new Date(j.timestamp).toLocaleString('de-DE')}).`; }).catch(() => {});
+  baueSensorChart(k, o);
+  aktualisiereSensorPanel(Math.floor(simZeit));
+}
+function serien(k, o) {
+  const keys = SENSOR_ANZEIGE[k.sensorTyp].slice(0, 2), mit = keys.map(() => []), ohne = keys.map(() => []);
+  for (let m = 0; m < SIM_MIN; m += 5) {
+    const a = messung(k, o, m, simR), b = messung(k, o, m, simRB);
+    keys.forEach((key, i) => { mit[i].push({ x: m, y: a.status === 'off' ? null : a.x[key] }); ohne[i].push({ x: m, y: b.x[key] }); });
+  }
+  return { keys, mit, ohne };
+}
+const zeitLinie = { id: 'zeitLinie', afterDatasetsDraw(c) {
+  const x = c.scales.x.getPixelForValue(Math.floor(simZeit)), { top, bottom } = c.chartArea, g = c.ctx;
+  g.save(); g.strokeStyle = '#f7a14b'; g.lineWidth = 2; g.beginPath(); g.moveTo(x, top); g.lineTo(x, bottom); g.stroke(); g.restore();
+} };
+function baueSensorChart(k, o) {
+  if (sensorChart) { sensorChart.destroy(); sensorChart = null; }
+  const cv = document.getElementById('sChart');
+  if (!simR || !simRB || !cv) return;
+  if (typeof Chart === 'undefined') { cv.parentElement.innerHTML = '<div class="r-leer">Diagramm-Bibliothek konnte nicht geladen werden.</div>'; return; }
+  const { keys, mit, ohne } = serien(k, o), farben = ['#f062b5', '#7fe6c2'];
+  const ds = [];
+  keys.forEach((key, i) => {
+    ds.push({ label: `${SENSOR_METRIK[key].label} (${SENSOR_METRIK[key].einheit})`, data: mit[i], borderColor: farben[i], backgroundColor: farben[i], yAxisID: i ? 'y1' : 'y', borderWidth: 2, pointRadius: 0, tension: .25, spanGaps: false });
+    ds.push({ label: `${SENSOR_METRIK[key].label}: Normalbetrieb`, data: ohne[i], borderColor: farben[i] + '88', borderDash: [5, 4], yAxisID: i ? 'y1' : 'y', borderWidth: 1.5, pointRadius: 0, tension: .25 });
+  });
+  const raster = 'rgba(255,255,255,.08)', schrift = '#b8a4d6';
+  sensorChart = new Chart(cv, { type: 'line', data: { datasets: ds }, plugins: [zeitLinie], options: {
+    animation: false, responsive: true, maintainAspectRatio: false, parsing: true, interaction: { mode: 'index', intersect: false },
+    plugins: { legend: { labels: { color: schrift, boxWidth: 14, font: { size: 10 }, filter: it => !it.text.includes('Normalbetrieb') } },
+      tooltip: { callbacks: { title: it => zeitTxt(it[0].parsed.x), label: it => `${it.dataset.label}: ${it.parsed.y == null ? '–' : (Math.round(it.parsed.y * 10) / 10).toLocaleString('de-DE')}` } } },
+    scales: { x: { type: 'linear', min: 0, max: 1440, ticks: { stepSize: 180, color: schrift, callback: v => zeitTxt(Math.min(1439, v)).slice(0, 2) + ' h' }, grid: { color: raster } },
+      y: { beginAtZero: true, ticks: { color: farben[0] }, grid: { color: raster } },
+      y1: { display: keys.length > 1, position: 'right', beginAtZero: true, ticks: { color: farben[1] }, grid: { drawOnChartArea: false } } } } });
+  sensorChart.canvas.onclick = ev => { const x = sensorChart.scales.x.getValueForPixel(ev.offsetX); if (x >= 0 && x < SIM_MIN) { stopSim(); zeigeZeit(x, true); } };
+}
+function aktualisiereSensorPanel(m) {
+  const s = findeSensor(); if (!s || !simR) return;
+  const { k, o } = s, r = messung(k, o, m, simR), b = messung(k, o, m, simRB);
+  const st = document.getElementById('sStatus'), w = document.getElementById('sWerte'); if (!st || !w) return;
+  st.innerHTML = `<span class="punkt" style="background:${STATUS[r.status].farbe}"></span><b>${zeitTxt(m)}</b> · ${STATUS[r.status].text}${r.grund ? ' · ' + esc(r.grund) : ''}`;
+  w.innerHTML = SENSOR_ANZEIGE[k.sensorTyp].map(key => `<div class="s-wert"><small>${SENSOR_METRIK[key].label}</small><b>${r.status === 'off' ? '–' : fmtWert(key, r.x[key])}</b><span>${SENSOR_METRIK[key].einheit}</span><em>normal: ${fmtWert(key, b.x[key])}</em></div>`).join('');
+  if (sensorChart) sensorChart.draw();
+}
+function sensorCsv(k, o) {
+  const keys = SENSOR_ANZEIGE[k.sensorTyp];
+  const zeilen = ['Uhrzeit;Status;' + keys.map(key => `${SENSOR_METRIK[key].label} [${SENSOR_METRIK[key].einheit}]`).join(';') + ';' + keys.map(key => `${SENSOR_METRIK[key].label} normal [${SENSOR_METRIK[key].einheit}]`).join(';')];
+  for (let m = 0; m < SIM_MIN; m++) {
+    const a = messung(k, o, m, simR), b = messung(k, o, m, simRB);
+    zeilen.push([zeitTxt(m), STATUS[a.status].text, ...keys.map(key => a.status === 'off' ? '' : fmtWert(key, a.x[key]).replace(/\./g, '')), ...keys.map(key => fmtWert(key, b.x[key]).replace(/\./g, ''))].join(';'));
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + zeilen.join('\n')], { type: 'text/csv' }));
+  a.download = `sensor_${o.name.replace(/[^\wäöüß-]+/gi, '_')}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+/* ---------- Ereignis-Situation: Abschnitt „Simulation“ ---------- */
+function simAbschnittHtml(e) {
+  const s = e.sim, t = s.typ, opt = Object.entries(SIM_TYPEN).map(([k, v]) => `<option value="${k}"${k === t ? ' selected' : ''}>${v.name}</option>`).join('');
+  let extra = '';
+  if (t === 'spursperrung') extra = `<div class="r-reihe"><label class="r-feld">Gesperrte Fahrstreifen<select data-sim="gesperrt"><option value="1"${s.gesperrt == 1 ? ' selected' : ''}>1</option><option value="2"${s.gesperrt == 2 ? ' selected' : ''}>2</option></select></label>
+      <label class="r-feld">Richtung<select data-sim="richtung"><option value="beide"${s.richtung === 'beide' ? ' selected' : ''}>beide</option><option value="0"${s.richtung === '0' || s.richtung === 0 ? ' selected' : ''}>Ri. Zentrum / Ri. 1</option><option value="1"${s.richtung === '1' || s.richtung === 1 ? ' selected' : ''}>stadtauswärts / Ri. 2</option></select></label></div>
+      <div class="s-info">Wirkt auf Simulationsstrecken bis 35 m neben der Streckenmarkierung (bei einem Punkt: 100 m Baustellenlänge). Ist nur ein Fahrstreifen vorhanden, gilt Wechselverkehr mit Baustellenampel. Tempo 30 im Baustellenbereich.</div>`;
+  if (t === 'starkregen') extra = `<div class="r-reihe"><label class="r-feld">Regen (mm/h, Spitze)<input type="number" min="5" max="150" data-sim="staerke" value="${s.staerke}"></label>
+      <label class="r-feld">Zellradius (m)<input type="number" min="500" max="20000" step="250" data-sim="radius" value="${s.radius}"></label></div>
+      <div class="s-info">Ohne Kartenmarkierung regnet es im ganzen Gebiet, mit Markierung um deren Mitte. Ab ca. 12 mm/h laufen Unterführungen voll; Kapazität und Geschwindigkeit sinken bei Regen.</div>`;
+  if (t === 'kabel') extra = `<div class="r-reihe"><label class="r-feld">Wirkradius (m)<input type="number" min="100" max="5000" step="50" data-sim="radius" value="${s.radius}"></label>
+      <label class="r-feld">&nbsp;<span class="s-check"><input type="checkbox" data-sim="bahn"${s.bahn ? ' checked' : ''}> Bahnstrecke betroffen</span></label></div>
+      <div class="s-info">Im Radius fallen Sensoren aus (keine Daten) und Ampeln (Kapazität −45 %). Bei betroffener Bahn: Zugausfall S-Bahn/RE/RB im Umkreis von 5 km, mehr Fahrgäste in Bus und Tram, +6 % Kfz-Verkehr.</div>`;
+  if (t === 'berufsverkehr') extra = `<label class="r-feld">Zusätzlicher Verkehr (%)<input type="number" min="0" max="100" data-sim="staerke" value="${s.staerke}"></label>
+      <div class="s-info">Verstärkt die Nachfrage im Zeitraum auf allen Strecken, z. B. Ferienende, Messe oder Großveranstaltung. Die normalen Spitzenstunden sind bereits im Normalbetrieb enthalten.</div>`;
+  const brauchtMk = (t === 'spursperrung' || t === 'kabel') && !e.markierung;
+  return `<div class="r-abschnitt">Simulation</div>
+    <label class="r-feld">Ereignistyp<select data-sim="typ">${opt}</select></label>
+    ${t !== 'keiner' ? `<label class="s-ausloesen"><input type="checkbox" data-sim="aktiv"${s.aktiv ? ' checked' : ''}> In der Simulation auslösen</label>
+    <div class="r-reihe"><label class="r-feld">Beginn<input type="time" data-sim="start" value="${zeitTxt(s.start)}"></label>
+      <label class="r-feld">Dauer (min)<input type="number" min="5" max="1440" step="5" data-sim="dauer" value="${s.dauer}"></label></div>
+    ${extra}${brauchtMk ? '<div class="s-warn">⚠ Für diesen Ereignistyp bitte eine Kartenmarkierung setzen, sonst wirkt er nicht.</div>' : ''}
+    <div class="markierung-box"><button data-sim-a="springen">⏱ Zur Startzeit springen</button></div>` : ''}`;
+}
+function bindeSimAbschnitt(e, inh) {
+  inh.querySelectorAll('[data-sim]').forEach(el => el.addEventListener('change', () => {
+    const f = el.dataset.sim; let v = el.type === 'checkbox' ? el.checked : el.value;
+    if (f === 'start') v = zeitWert(v); else if (['dauer', 'staerke', 'radius', 'gesperrt'].includes(f)) v = Number(v) || 0;
+    let sim = Object.assign({}, e.sim, { [f]: v });
+    if (f === 'typ') sim = normSim(e, { typ: v, aktiv: e.sim.aktiv });
+    aendereEreignis(e, { sim }, { rechts: f === 'typ' || f === 'aktiv' });
+  }));
+  const sp = inh.querySelector('[data-sim-a=springen]'); if (sp) sp.onclick = () => { stopSim(); zeigeZeit(e.sim.start, true); };
+}
+
+/* =====================================================================
    EREIGNISSE (Tab „Ereignisse“)
    Der Index (E1, E2 …) ergibt sich aus der Position in der Liste, deshalb
    wird nach dem Löschen automatisch neu durchnummeriert.
@@ -1554,7 +2311,7 @@ const STANDARD_EREIGNISSE = [
 ];
 const normEreignis = e => ({ id: e.id || ('ev' + Date.now() + Math.random().toString(36).slice(2, 6)), name: e.name || 'Ohne Name',
   kat: EREIGNIS_KATEGORIEN.includes(e.kat) ? e.kat : 'planbar', auff: AUFFAELLIGKEIT.includes(e.auff) ? e.auff : 'unauffällig',
-  beschreibung: e.beschreibung || '', raum: e.raum || '', markierung: e.markierung || null, sichtbar: e.sichtbar !== false });
+  beschreibung: e.beschreibung || '', raum: e.raum || '', markierung: e.markierung || null, sichtbar: e.sichtbar !== false, sim: normSim(e, e.sim) });
 const AUGE = aus => `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/>${aus ? '<line x1="3" y1="3" x2="21" y2="21"/>' : ''}</svg>`;
 let ereignisse = lsLesen(SP_EREIGNISSE, null);
 ereignisse = (Array.isArray(ereignisse) ? ereignisse : STANDARD_EREIGNISSE).map(normEreignis);
@@ -1598,7 +2355,8 @@ function renderEreignisListe() {
       <span class="knoepfe-e"><button class="auge" title="${e.sichtbar ? 'In der Karte ausblenden' : 'In der Karte einblenden'}">${AUGE(!e.sichtbar)}</button><button class="loeschen" title="Ereignis löschen">Löschen</button></span>
       <div class="unter"><span class="kat">Kategorie: <b>${esc(e.kat)}</b></span>
         <select class="auff${e.auff === 'auffällig' ? ' ja' : ''}" title="Auffälligkeit">${AUFFAELLIGKEIT.map(a => `<option${a === e.auff ? ' selected' : ''}>${a}</option>`).join('')}</select>
-        ${e.markierung ? `<span class="marke" title="Hat eine Kartenmarkierung">📍</span>` : ''}</div>`;
+        ${e.markierung ? `<span class="marke" title="Hat eine Kartenmarkierung">📍</span>` : ''}
+        ${e.sim.aktiv && e.sim.typ !== 'keiner' ? `<span class="sim-an" title="In der Simulation ausgelöst">⚡ ${zeitTxt(e.sim.start)}–${zeitTxt(Math.min(1439, e.sim.start + e.sim.dauer))}</span>` : ''}</div>`;
     d.addEventListener('click', ev => { if (!ev.target.closest('select, button')) oeffneEreignis(e.id); });
     d.querySelector('select').addEventListener('change', ev => aendereEreignis(e, { auff: ev.target.value }));
     d.querySelector('.loeschen').addEventListener('click', () => loescheEreignis(e));
@@ -1610,13 +2368,14 @@ function aendereEreignis(e, felder, { liste = true, rechts = true } = {}) {
   Object.assign(e, felder); speichereEreignisse();
   if (liste) renderEreignisListe();
   renderEreignisKarte();
-  if (rechts && aktivesEreignis === e.id) renderRechts();
+  if (rechts && aktivesEreignis === e.id && rechtsModus === 'ereignis') renderRechts();
+  simPlanen();
 }
 function loescheEreignis(e) {
   if (!confirm(`${idxVon(e)} „${e.name}“ wirklich löschen?`)) return;
   ereignisse = ereignisse.filter(x => x !== e); speichereEreignisse();
-  if (aktivesEreignis === e.id) { aktivesEreignis = null; setzeRechts(false); document.body.classList.remove('rechts-verfuegbar'); }
-  renderEreignisListe(); renderEreignisKarte(); if (aktivesEreignis) renderRechts();
+  if (aktivesEreignis === e.id) { aktivesEreignis = null; if (rechtsModus === 'ereignis') { setzeRechts(false); document.body.classList.remove('rechts-verfuegbar'); } }
+  renderEreignisListe(); renderEreignisKarte(); if (aktivesEreignis && rechtsModus === 'ereignis') renderRechts(); simPlanen();
   meldung(`„${e.name}“ gelöscht. Die übrigen Ereignisse wurden neu nummeriert.`);
 }
 function neuesEreignisDialog() {
@@ -1639,10 +2398,13 @@ function setzeRechts(offen) {
   setTimeout(() => karte.invalidateSize(), 260);
 }
 function oeffneEreignis(id) {
-  aktivesEreignis = id; document.body.classList.add('rechts-verfuegbar');
+  aktivesEreignis = id; rechtsModus = 'ereignis'; document.body.classList.add('rechts-verfuegbar');
   renderEreignisListe(); renderRechts(); setzeRechts(true);
 }
 function renderRechts() {
+  if (rechtsModus === 'sensor') return renderSensorRechts();
+  if (sensorChart) { sensorChart.destroy(); sensorChart = null; }
+  document.getElementById('rechts').classList.remove('sensor-modus'); document.getElementById('rIdx').style.background = '';
   const e = findeEreignis(aktivesEreignis); if (!e) return;
   document.getElementById('rIdx').textContent = idxVon(e);
   document.getElementById('rTitel').textContent = e.name;
@@ -1661,7 +2423,9 @@ function renderRechts() {
     <div class="r-feld">Kartenmarkierung <span class="optional">(optional)</span>
       <div class="markierung-box"><span class="info">${mInfo}</span>
         <button class="haupt" data-m="setzen">📍 ${m ? 'Neu setzen' : 'Kartenmarkierung'}</button>
-        ${m ? '<button data-m="zeigen">In Karte zeigen</button><button class="gefahr" data-m="entfernen">Entfernen</button>' : ''}</div></div>`;
+        ${m ? '<button data-m="zeigen">In Karte zeigen</button><button class="gefahr" data-m="entfernen">Entfernen</button>' : ''}</div></div>
+    ${simAbschnittHtml(e)}`;
+  bindeSimAbschnitt(e, inh);
   inh.querySelectorAll('[data-f]').forEach(el => {
     const f = el.dataset.f;
     el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', () => {
@@ -1686,7 +2450,7 @@ function zeigeMarkierung(e) {
 }
 document.querySelectorAll('.r-tabs button').forEach(b => b.addEventListener('click', () => { rTab = b.dataset.rtab; renderRechts(); }));
 document.getElementById('rZu').onclick = () => setzeRechts(false);
-document.getElementById('rGriff').onclick = () => { if (findeEreignis(aktivesEreignis)) setzeRechts(true); };
+document.getElementById('rGriff').onclick = () => { if (rechtsModus === 'sensor' ? findeSensor() : findeEreignis(aktivesEreignis)) { renderRechts(); setzeRechts(true); } };
 document.getElementById('btnEreignisNeu').onclick = neuesEreignisDialog;
 document.getElementById('btnEreignisseAlle').onclick = () => {
   const ziel = !ereignisse.every(e => e.sichtbar);
