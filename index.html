@@ -19,22 +19,25 @@
      Palette: tiefes Violett → Magenta → Orange (modern, dunkel)
      ========================================================= */
   :root {
-    --bg-0: #12071f;            /* dunkelster Hintergrund        */
-    --bg-1: #1a0b2e;            /* Legende                       */
-    --bg-2: #24103f;            /* Karten, Dialoge, Popups       */
-    --bg-3: #321659;            /* Hover, Eingabefelder          */
+    /* Flaches, kontrastreiches Farbschema: Slate-Grundtöne, Lila als Akzent (keine Verläufe) */
+    --bg-0: #0b1220;            /* Seitenhintergrund             */
+    --bg-1: #0f172a;            /* Kopfleiste, Seitenleisten     */
+    --bg-2: #1e293b;            /* Karten, Dialoge, Popups       */
+    --bg-3: #334155;            /* Hover, Rahmen                 */
     --violett: #7c3aed;
-    --lila: #a62fc4;
-    --magenta: #d6339b;
-    --pink: #f062b5;
-    --orange: #f7a14b;
-    --text: #f5eeff;
-    --text-muted: #b8a4d6;
-    --linie: rgba(255,255,255,.10);
-    --ok: #7fe6c2;
-    --fehler: #ff6b81;
-    --verlauf: linear-gradient(100deg, #1f0a45 0%, #4c1689 35%, #a62a9e 70%, #e0587f 88%, #f7a14b 100%);
-    --akzent: linear-gradient(90deg, #8b5cf6, #d6339b);
+    --lila: #8b5cf6;
+    --magenta: #8b5cf6;         /* Fokus, Häkchen                */
+    --pink: #c4b5fd;            /* Überschriften, Links          */
+    --orange: #f59e0b;
+    --text: #f1f5f9;
+    --text-muted: #94a3b8;
+    --linie: #334155;
+    --ok: #4ade80;
+    --fehler: #f87171;
+    --auswahl: #5b21b6;         /* ausgewählte Elemente          */
+    --verlauf: #0f172a;
+    --akzent: #7c3aed;
+    --teal: #2dd4bf;            /* Auswahl, Schalter, Hervorhebung */
     --schrift: "Plus Jakarta Sans", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
     --titel-hoehe: 60px;
     --legende-breite: 330px;
@@ -49,9 +52,7 @@
 
   /* ---------- Titelleiste ---------- */
   #titelleiste { position: fixed; top: 0; left: 0; right: 0; height: var(--titel-hoehe); z-index: 1001; display: flex; align-items: center; gap: 14px; padding: 0 20px;
-    background: var(--verlauf); color: #fff; box-shadow: 0 6px 24px rgba(18,7,31,.55); }
-  #titelleiste::after { content: ""; position: absolute; inset: 0; pointer-events: none;
-    background: radial-gradient(circle at 18% 120%, rgba(124,58,237,.45), transparent 45%), radial-gradient(circle at 80% -40%, rgba(247,161,75,.35), transparent 40%); }
+    background: var(--bg-1); color: #fff; border-bottom: 1px solid var(--linie); }
   #titelleiste > * { position: relative; z-index: 1; }
   #titelleiste .titel { min-width: 0; flex: 1; }
   #titelleiste h1 { font-size: 18px; font-weight: 800; letter-spacing: -.01em; margin: 0; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -63,41 +64,41 @@
   .aktionen button { width: 100%; padding: 9px 12px; border-radius: 12px; font-weight: 700; font-size: 13px; cursor: pointer; transition: all .15s;
     background: transparent; color: var(--text); border: 1px solid rgba(255,255,255,.28); }
   .aktionen button:hover { background: #fff; color: var(--bg-1); }
-  .aktionen button.haupt { background: var(--akzent); border-color: transparent; color: #fff; box-shadow: 0 6px 18px rgba(214,51,155,.28); }
+  .aktionen button.haupt { background: var(--akzent); border-color: transparent; color: #fff;  }
   .aktionen button.haupt:hover { filter: brightness(1.12); }
-  #tabs { display: flex; gap: 4px; flex-shrink: 0; background: rgba(18,7,31,.35); padding: 4px; border-radius: 999px; }
-  #tabs button { background: transparent; border: 0; color: rgba(255,255,255,.85); font-weight: 700; font-size: 13px; padding: 6px 14px; border-radius: 999px; cursor: pointer; transition: all .15s; }
+  #tabs { display: flex; gap: 4px; flex-shrink: 0; background: var(--bg-2); border: 1px solid var(--linie); padding: 3px; border-radius: 10px; }
+  #tabs button { background: transparent; border: 0; color: var(--text-muted); font-weight: 700; font-size: 13px; padding: 6px 14px; border-radius: 8px; cursor: pointer; transition: all .15s; }
   #tabs button:hover { color: #fff; background: rgba(255,255,255,.12); }
-  #tabs button.aktiv { background: #fff; color: #3a1170; }
+  #tabs button.aktiv { background: var(--violett); color: #fff; }
 
   /* ---------- Karte ---------- */
   #karte { position: absolute; top: var(--titel-hoehe); left: var(--links); right: var(--rechts); bottom: 0; background: #ece6f4; font-family: var(--schrift); }
   #karte.zeichnen, #karte.zeichnen .leaflet-interactive { cursor: crosshair !important; }
-  .leaflet-bar { border: 0 !important; box-shadow: 0 4px 16px rgba(18,7,31,.35) !important; border-radius: 12px !important; overflow: hidden; }
+  .leaflet-bar { border: 0 !important; box-shadow: 0 4px 16px rgba(0,0,0,.35) !important; border-radius: 12px !important; overflow: hidden; }
   .leaflet-bar a { background: var(--bg-2) !important; color: var(--text) !important; border-bottom-color: var(--linie) !important; }
   .leaflet-bar a:hover { background: var(--bg-3) !important; }
-  .leaflet-control-layers { background: var(--bg-2) !important; color: var(--text); border: 0 !important; border-radius: 12px !important; box-shadow: 0 4px 16px rgba(18,7,31,.35) !important; }
+  .leaflet-control-layers { background: var(--bg-2) !important; color: var(--text); border: 0 !important; border-radius: 12px !important; box-shadow: 0 4px 16px rgba(0,0,0,.35) !important; }
   .leaflet-control-layers-toggle { filter: invert(1) hue-rotate(180deg); }
   .leaflet-control-layers input { accent-color: var(--magenta); }
-  .leaflet-control-attribution { font-size: 11px; background: rgba(26,11,46,.8) !important; color: var(--text-muted); border-radius: 8px 0 0 0; }
+  .leaflet-control-attribution { font-size: 11px; background: rgba(15,23,42,.85) !important; color: var(--text-muted); border-radius: 8px 0 0 0; }
   .leaflet-control-attribution a { color: var(--pink); }
-  .leaflet-control-scale-line { background: rgba(26,11,46,.8); color: var(--text); border-color: var(--text-muted); }
+  .leaflet-control-scale-line { background: rgba(15,23,42,.85); color: var(--text); border-color: var(--text-muted); }
 
   /* ---------- Legende ---------- */
   #legende { position: absolute; top: var(--titel-hoehe); left: 0; bottom: 0; width: var(--legende-breite); z-index: 1000; overflow-y: auto; padding: 16px 14px 28px;
-    background: radial-gradient(circle at 0% 100%, rgba(124,58,237,.22), transparent 45%), radial-gradient(circle at 100% 0%, rgba(214,51,155,.14), transparent 40%), var(--bg-1);
+    background: var(--bg-1);
     border-right: 1px solid var(--linie); scrollbar-width: thin; scrollbar-color: var(--bg-3) transparent; transition: transform .25s ease; }
   body.links-zu #legende { transform: translateX(-100%); }
   .seite[hidden] { display: none; }
   #legende h2 { font-size: 12px; margin: 2px 0 10px; text-transform: uppercase; letter-spacing: .16em; font-weight: 800;
-    background: linear-gradient(90deg, var(--pink), var(--orange)); -webkit-background-clip: text; background-clip: text; color: transparent; }
-  .gruppe { background: rgba(255,255,255,.035); border: 1px solid var(--linie); border-radius: 14px; margin-bottom: 10px; padding: 8px 8px 8px; }
+    color: var(--pink); }
+  .gruppe { background: var(--bg-2); border: 1px solid var(--linie); border-radius: 14px; margin-bottom: 10px; padding: 8px 8px 8px; }
   .gruppe-kopf { display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: 13px; color: #fff; padding: 2px 2px 6px; }
   .gruppe-kopf > span { flex: 1; }
   .btn-klein { font-size: 10.5px; font-weight: 600; color: var(--text); background: transparent; border: 1px solid rgba(255,255,255,.28); border-radius: 999px; padding: 2px 9px; cursor: pointer; transition: all .15s; }
   .btn-klein:hover { background: #fff; color: var(--bg-1); }
   .zeile { display: flex; align-items: center; gap: 4px; border-radius: 9px; padding-right: 2px; }
-  .zeile:hover { background: rgba(214,51,155,.13); }
+  .zeile:hover { background: var(--bg-3); }
   .eintrag { flex: 1; display: flex; align-items: center; gap: 9px; font-size: 13px; padding: 4px 4px; cursor: pointer; min-width: 0; color: var(--text); }
   .eintrag input { accent-color: var(--magenta); margin: 0; }
   .eintrag .txt { min-width: 0; }
@@ -121,14 +122,14 @@
   .hinweis b { color: var(--text); }
 
   /* ---------- Marker, Tooltips, Popups ---------- */
-  .marker-icon { display: flex; align-items: center; justify-content: center; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 2px 8px rgba(18,7,31,.5); color: #fff; font-size: 12px; font-weight: 800; }
+  .marker-icon { display: flex; align-items: center; justify-content: center; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 2px 8px rgba(0,0,0,.5); color: #fff; font-size: 12px; font-weight: 800; }
   .marker-bruecke { border-radius: 6px; }
   .marker-eigen { outline: 2px dashed var(--magenta); outline-offset: 2px; }
-  .leaflet-tooltip.info-tt { background: rgba(36,16,63,.97); color: var(--text); border: 0; border-left: 4px solid var(--magenta); border-radius: 10px; box-shadow: 0 8px 24px rgba(18,7,31,.45);
+  .leaflet-tooltip.info-tt { background: #1e293b; border: 1px solid #334155 !important; color: var(--text); border: 0; border-left: 4px solid var(--magenta); border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,.45);
     padding: 9px 12px; max-width: 320px; white-space: normal; font-size: 12px; line-height: 1.5; }
   .leaflet-tooltip.info-tt::before { display: none; }
   .info-tt b.titel, .popup b.titel { display: block; font-size: 13.5px; font-weight: 700; color: #fff; margin-bottom: 3px; }
-  .info-tt .typ, .popup .typ { display: inline-block; font-size: 9.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; background: rgba(214,51,155,.22); color: #ffb8e0; border-radius: 999px; padding: 1px 7px; margin: 0 4px 5px 0; }
+  .info-tt .typ, .popup .typ { display: inline-block; font-size: 9.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; background: rgba(139,92,246,.25); color: #ddd6fe; border-radius: 999px; padding: 1px 7px; margin: 0 4px 5px 0; }
   .info-tt .quelle, .popup .quelle { display: block; margin-top: 5px; font-size: 10px; color: var(--text-muted); }
   .popup { font-size: 12px; line-height: 1.5; }
   .popup-knoepfe { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
@@ -136,7 +137,7 @@
   .popup-knoepfe button:hover { background: #fff; color: var(--bg-2); }
   .popup-knoepfe button.gefahr { border-color: var(--fehler); color: var(--fehler); }
   .popup-knoepfe button.gefahr:hover { background: var(--fehler); color: #fff; }
-  .leaflet-popup-content-wrapper { background: var(--bg-2); color: var(--text); border-radius: 14px; box-shadow: 0 10px 30px rgba(18,7,31,.5); border-top: 3px solid var(--magenta); }
+  .leaflet-popup-content-wrapper { background: var(--bg-2); color: var(--text); border-radius: 14px; box-shadow: 0 10px 30px rgba(0,0,0,.5); border-top: 3px solid var(--magenta); }
   .leaflet-popup-tip { background: var(--bg-2); }
   .leaflet-container a.leaflet-popup-close-button { color: var(--text-muted); }
   .knoten-highlight { position: relative; }
@@ -145,17 +146,17 @@
 
   /* ---------- Street-View-Männchen ---------- */
   .sv-maennchen { width: 34px; height: 40px; display: flex; align-items: center; justify-content: center; background: var(--bg-2); color: var(--orange);
-    border-radius: 12px; box-shadow: 0 4px 16px rgba(18,7,31,.35); cursor: grab; touch-action: none; user-select: none; transition: background .15s; }
+    border-radius: 12px; box-shadow: 0 4px 16px rgba(0,0,0,.35); cursor: grab; touch-action: none; user-select: none; transition: background .15s; }
   .sv-maennchen:hover { background: var(--bg-3); }
-  .sv-maennchen.aktiv { background: var(--orange); color: #3a1170; }
+  .sv-maennchen.aktiv { background: var(--orange); color: #0f172a; }
   .sv-geist { position: fixed; z-index: 3000; pointer-events: none; color: var(--orange); filter: drop-shadow(0 4px 6px rgba(0,0,0,.5)); transform: translate(-50%, -100%) rotate(-8deg); }
   body.sv-ziehen, body.sv-ziehen * { cursor: grabbing !important; }
 
   /* ---------- Street-View-Fenster ---------- */
   #svPanel { position: absolute; right: calc(var(--rechts) + 12px); bottom: 118px; z-index: 1003; width: min(520px, calc(100vw - var(--links) - var(--rechts) - 90px)); height: min(400px, 55vh);
-    background: var(--bg-2); border-radius: 16px; box-shadow: 0 14px 40px rgba(18,7,31,.55); display: none; flex-direction: column; overflow: hidden; border: 1px solid var(--linie); }
+    background: var(--bg-2); border-radius: 16px; box-shadow: 0 14px 40px rgba(0,0,0,.55); display: none; flex-direction: column; overflow: hidden; border: 1px solid var(--linie); }
   #svPanel.offen { display: flex; }
-  .sv-kopf { display: flex; align-items: center; gap: 8px; background: var(--verlauf); color: #fff; padding: 8px 12px; font-size: 13px; font-weight: 600; }
+  .sv-kopf { display: flex; align-items: center; gap: 8px; background: var(--bg-1); border-bottom: 1px solid var(--linie); color: #fff; padding: 8px 12px; font-size: 13px; font-weight: 600; }
   .sv-kopf b { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 700; }
   .sv-kopf button { background: transparent; border: 0; color: #fff; font-size: 20px; line-height: 1; cursor: pointer; padding: 0 4px; }
   #svBild { flex: 1; position: relative; background: var(--bg-1); }
@@ -166,15 +167,15 @@
   #svFuss code { color: var(--orange); }
 
   /* ---------- Zeichenleiste, Dialog, Meldungen ---------- */
-  #zeichenleiste { position: absolute; top: calc(var(--titel-hoehe) + 12px); left: calc(var(--links) + 60px); right: calc(var(--rechts) + 60px); z-index: 1002; display: none; background: var(--verlauf); color: #fff;
-    border-radius: 14px; padding: 9px 14px; font-size: 13px; box-shadow: 0 8px 24px rgba(18,7,31,.45); align-items: center; gap: 8px; flex-wrap: wrap; }
+  #zeichenleiste { position: absolute; top: calc(var(--titel-hoehe) + 12px); left: calc(var(--links) + 60px); right: calc(var(--rechts) + 60px); z-index: 1002; display: none; background: var(--bg-2); border: 1px solid var(--violett); color: #fff;
+    border-radius: 14px; padding: 9px 14px; font-size: 13px; box-shadow: 0 8px 24px rgba(0,0,0,.45); align-items: center; gap: 8px; flex-wrap: wrap; }
   #zeichenleiste span { flex: 1; min-width: 200px; }
-  #zeichenleiste button { border: 1.5px solid #fff; border-radius: 999px; padding: 4px 13px; cursor: pointer; font-weight: 700; background: #fff; color: #3a1170; }
+  #zeichenleiste button { border: 1.5px solid #fff; border-radius: 999px; padding: 4px 13px; cursor: pointer; font-weight: 700; background: #fff; color: #0f172a; }
   #zeichenleiste button.sek { background: transparent; color: #fff; }
   #zeichenleiste label { display: flex; align-items: center; gap: 5px; font-weight: 600; cursor: pointer; }
   #dialogHintergrund { position: fixed; inset: 0; background: rgba(12,4,22,.6); backdrop-filter: blur(3px); z-index: 2000; display: none; align-items: center; justify-content: center; padding: 16px; }
   #dialog { background: var(--bg-2); color: var(--text); border-radius: 18px; width: min(480px, 100%); max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 50px rgba(0,0,0,.5); border: 1px solid var(--linie); }
-  #dialog h3 { margin: 0; padding: 14px 18px; background: var(--verlauf); color: #fff; font-size: 15px; font-weight: 800; border-radius: 18px 18px 0 0; }
+  #dialog h3 { margin: 0; padding: 14px 18px; background: var(--bg-1); border-bottom: 1px solid var(--linie); color: #fff; font-size: 15px; font-weight: 800; border-radius: 18px 18px 0 0; }
   #dialog form { padding: 14px 18px 18px; display: grid; gap: 12px; }
   #dialog .feld { font-size: 11.5px; font-weight: 700; color: var(--text-muted); display: grid; gap: 5px; letter-spacing: .02em; }
   #dialog input[type=text], #dialog input[type=number], #dialog textarea { font-size: 13px; padding: 8px 10px; border: 1px solid rgba(255,255,255,.14); border-radius: 10px; width: 100%; background: rgba(255,255,255,.05); color: var(--text); }
@@ -192,14 +193,29 @@
   #dialog button.sekundaer { background: transparent; color: var(--text); border: 1px solid rgba(255,255,255,.3); }
   #dialog button.sekundaer:hover { background: #fff; color: var(--bg-2); }
   #meldungen { position: fixed; bottom: 122px; left: calc(var(--links) + 16px); z-index: 2100; display: grid; gap: 6px; max-width: min(400px, calc(100vw - 32px)); }
-  .meldung { background: rgba(36,16,63,.97); color: var(--text); padding: 9px 14px; border-radius: 12px; font-size: 12.5px; box-shadow: 0 8px 24px rgba(18,7,31,.45); border-left: 4px solid var(--violett); }
+  .meldung { background: #1e293b; border: 1px solid #334155; color: var(--text); padding: 9px 14px; border-radius: 12px; font-size: 12.5px; box-shadow: 0 8px 24px rgba(0,0,0,.45); border-left: 4px solid var(--violett); }
   .meldung.fehler { border-left-color: var(--fehler); }
 
   /* ---------- Ereignisse (linke Leiste) ---------- */
   .ereignis { display: grid; grid-template-columns: auto 1fr auto; gap: 2px 10px; align-items: center; background: rgba(255,255,255,.035); border: 1px solid var(--linie);
     border-radius: 14px; padding: 10px 10px 10px 10px; margin-bottom: 8px; cursor: pointer; transition: all .15s; }
-  .ereignis:hover { background: rgba(214,51,155,.13); }
-  .ereignis.aktiv { border-color: var(--magenta); background: rgba(214,51,155,.18); box-shadow: 0 0 0 1px var(--magenta) inset; }
+  .ereignis:hover { background: var(--bg-3); }
+  .ereignis.aktiv { border-color: var(--teal); background: rgba(45,212,191,.08); box-shadow: inset 3px 0 0 var(--teal); }
+  .ereignis.an .idx { background: var(--typ, var(--akzent)); }
+  .ereignis .name small { display: block; font-size: 11.5px; font-weight: 500; color: var(--text-muted); margin-top: 1px; }
+  .ereignis .unter .zeit { font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
+  .ereignis .warn-tag { font-size: 10.5px; font-weight: 700; color: #fbbf24; border: 1px solid rgba(251,191,36,.5); border-radius: 999px; padding: 0 7px; }
+  .ev-titel { font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--text-muted); margin: 16px 2px 8px; }
+  .ev-titel:first-child { margin-top: 4px; }
+  .btn-link { width: 100%; margin-top: 12px; background: transparent; border: 0; color: var(--text-muted); font-size: 12px; font-weight: 600; cursor: pointer; padding: 6px; border-radius: 8px; }
+  .btn-link:hover { color: #fff; background: var(--bg-3); }
+  .schalter { position: relative; width: 36px; height: 20px; flex-shrink: 0; cursor: pointer; display: inline-block; }
+  .schalter input { position: absolute; opacity: 0; width: 0; height: 0; }
+  .schalter span { position: absolute; inset: 0; background: var(--bg-3); border-radius: 999px; transition: background .15s; border: 1px solid #475569; }
+  .schalter span::before { content: ""; position: absolute; width: 14px; height: 14px; left: 2px; top: 2px; background: #cbd5e1; border-radius: 50%; transition: transform .15s; }
+  .schalter input:checked + span { background: #0d9488; border-color: var(--teal); }
+  .schalter input:checked + span::before { transform: translateX(16px); background: #fff; }
+  .schalter input:focus-visible + span { outline: 2px solid var(--teal); outline-offset: 2px; }
   .ereignis .idx { grid-row: span 2; align-self: start; min-width: 36px; height: 36px; border-radius: 10px; background: var(--akzent); color: #fff; font-weight: 800; font-size: 13px;
     display: flex; align-items: center; justify-content: center; }
   .ereignis .name { font-weight: 700; font-size: 13.5px; color: #fff; min-width: 0; overflow-wrap: anywhere; }
@@ -208,7 +224,7 @@
   .ereignis .auge:hover { background: #fff; color: var(--bg-1); }
   .ereignis.versteckt .auge { color: var(--text-muted); border-style: dashed; }
   .ereignis.versteckt .name, .ereignis.versteckt .unter { opacity: .5; }
-  .ereignis .loeschen { font-size: 10.5px; font-weight: 600; background: transparent; border: 1px solid rgba(255,107,129,.6); color: var(--fehler); border-radius: 999px; padding: 2px 9px; cursor: pointer; }
+  .ereignis .loeschen { font-size: 12px; background: transparent; border: 1px solid rgba(248,113,113,.5); color: var(--fehler); border-radius: 999px; width: 28px; height: 24px; padding: 0; cursor: pointer; }
   .ereignis .loeschen:hover { background: var(--fehler); color: #fff; }
   .ereignis .unter { grid-column: 2 / span 2; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 11.5px; color: var(--text-muted); }
   .ereignis .kat { font-weight: 600; }
@@ -222,9 +238,16 @@
 
   /* ---------- Rechte Detailleiste ---------- */
   #rechts { position: absolute; top: var(--titel-hoehe); right: 0; bottom: 0; width: var(--rechts-breite); z-index: 1000; display: flex; flex-direction: column;
-    background: radial-gradient(circle at 100% 100%, rgba(124,58,237,.22), transparent 45%), var(--bg-1); border-left: 1px solid var(--linie);
+    background: var(--bg-1); border-left: 1px solid var(--linie);
     transform: translateX(100%); transition: transform .25s ease; }
   body.rechts-offen #rechts { transform: translateX(0); }
+  .r-ansicht { display: flex; gap: 4px; align-items: center; margin: 12px 14px 0; padding: 4px; background: var(--bg-2); border: 1px solid var(--linie); border-radius: 10px; }
+  .r-ansicht [data-ansicht] { flex: 1; background: transparent; border: 0; color: var(--text-muted); font-weight: 700; font-size: 12.5px; padding: 6px 8px; border-radius: 7px; cursor: pointer; font-family: inherit; }
+  .r-ansicht [data-ansicht]:hover:not(:disabled) { color: #fff; background: var(--bg-3); }
+  .r-ansicht [data-ansicht].aktiv { background: var(--akzent); color: #fff; }
+  .r-ansicht [data-ansicht]:disabled { opacity: .4; cursor: default; }
+  #rZu { background: transparent; border: 1px solid var(--linie); color: #fff; border-radius: 7px; width: 30px; height: 28px; font-size: 16px; cursor: pointer; flex-shrink: 0; }
+  #rZu:hover { background: #fff; color: var(--bg-1); }
   .r-kopf { display: flex; align-items: center; gap: 10px; padding: 14px 14px 10px; }
   .r-kopf .idx { min-width: 40px; height: 40px; border-radius: 12px; background: var(--akzent); color: #fff; font-weight: 800; display: flex; align-items: center; justify-content: center; }
   .r-kopf b { flex: 1; min-width: 0; font-size: 15px; font-weight: 800; color: #fff; overflow-wrap: anywhere; }
@@ -234,7 +257,7 @@
   .r-tabs button { flex: 1; background: transparent; border: 0; color: var(--text-muted); font-weight: 700; font-size: 12.5px; padding: 6px 8px; border-radius: 999px; cursor: pointer; }
   .r-tabs button:hover { color: #fff; }
   .r-tabs button.aktiv { background: var(--akzent); color: #fff; }
-  #rInhalt { flex: 1; overflow-y: auto; padding: 14px; display: grid; gap: 12px; align-content: start; scrollbar-width: thin; scrollbar-color: var(--bg-3) transparent; }
+  #rInhalt { flex: 1; overflow-y: auto; padding: 14px; display: grid; gap: 12px; align-content: start; grid-auto-rows: max-content; grid-template-columns: minmax(0, 1fr); scrollbar-width: thin; scrollbar-color: var(--bg-3) transparent; }
   .r-feld { display: grid; gap: 5px; font-size: 11.5px; font-weight: 700; color: var(--text-muted); letter-spacing: .02em; }
   .r-feld input[type=text], .r-feld textarea { font-size: 13px; padding: 8px 10px; border: 1px solid rgba(255,255,255,.14); border-radius: 10px; width: 100%; background: rgba(255,255,255,.05); color: var(--text); font-family: inherit; }
   .r-feld textarea { min-height: 80px; resize: vertical; }
@@ -249,17 +272,17 @@
   .markierung-box button.gefahr { border-color: var(--fehler); color: var(--fehler); }
   .r-leer { font-size: 12.5px; color: var(--text-muted); text-align: center; padding: 30px 10px; border: 1px dashed var(--linie); border-radius: 14px; }
   #rGriff { position: absolute; top: calc(var(--titel-hoehe) + (100% - var(--titel-hoehe)) / 2); right: 0; transform: translateY(-50%); z-index: 999; display: none;
-    background: var(--verlauf); color: #fff; border: 0; border-radius: 12px 0 0 12px; writing-mode: vertical-rl; padding: 14px 7px 14px 8px; font-weight: 700; font-size: 12px;
-    letter-spacing: .06em; cursor: pointer; box-shadow: -4px 6px 18px rgba(18,7,31,.45); transition: padding .15s; }
+    background: var(--violett); color: #fff; border: 0; border-radius: 12px 0 0 12px; writing-mode: vertical-rl; padding: 14px 7px 14px 8px; font-weight: 700; font-size: 12px;
+    letter-spacing: .06em; cursor: pointer; box-shadow: -4px 6px 18px rgba(0,0,0,.45); transition: padding .15s; }
   #rGriff:hover { padding-right: 12px; }
   body.rechts-verfuegbar:not(.rechts-offen) #rGriff { display: block; }
-  .ereignis-icon { display: flex; align-items: center; justify-content: center; border-radius: 9px; border: 2px solid #fff; color: #fff; font-size: 11px; font-weight: 800; box-shadow: 0 2px 10px rgba(18,7,31,.55); }
+  .ereignis-icon { display: flex; align-items: center; justify-content: center; border-radius: 9px; border: 2px solid #fff; color: #fff; font-size: 11px; font-weight: 800; box-shadow: 0 2px 10px rgba(0,0,0,.55); }
   .ereignis-label { background: transparent; border: 0; }
-  .ereignis-label span { display: inline-block; transform: translate(-50%, -50%); padding: 1px 6px; border-radius: 7px; border: 1.5px solid #fff; color: #fff; font-size: 10.5px; font-weight: 800; white-space: nowrap; box-shadow: 0 2px 8px rgba(18,7,31,.5); }
+  .ereignis-label span { display: inline-block; transform: translate(-50%, -50%); padding: 1px 6px; border-radius: 7px; border: 1.5px solid #fff; color: #fff; font-size: 10.5px; font-weight: 800; white-space: nowrap; box-shadow: 0 2px 8px rgba(0,0,0,.5); }
 
   /* ---------- Simulation: Zeitleiste ---------- */
   #zeitleiste { position: absolute; z-index: 1001; left: calc(var(--links) + 14px); right: calc(var(--rechts) + 14px); bottom: 42px; display: flex; align-items: center; gap: 12px;
-    background: rgba(26,11,46,.94); backdrop-filter: blur(6px); border: 1px solid var(--linie); border-radius: 16px; padding: 8px 14px; box-shadow: 0 10px 30px rgba(18,7,31,.45); }
+    background: var(--bg-1); border: 1px solid var(--linie); border-radius: 16px; padding: 8px 14px; box-shadow: 0 10px 30px rgba(0,0,0,.45); }
   #zPlay { width: 38px; height: 38px; border-radius: 50%; border: 0; background: var(--akzent); color: #fff; font-size: 14px; font-weight: 800; cursor: pointer; flex-shrink: 0; }
   .z-zeit { display: grid; line-height: 1.1; flex-shrink: 0; }
   .z-zeit b { font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; }
@@ -274,25 +297,88 @@
   .z-check input { accent-color: var(--magenta); }
   .sim-wert { background: transparent; border: 0; }
   .sim-wert span { position: absolute; left: 13px; top: -21px; white-space: nowrap; color: #fff; font-size: 10.5px; font-weight: 800; padding: 1px 6px; border-radius: 7px;
-    border: 1.5px solid #fff; box-shadow: 0 2px 8px rgba(18,7,31,.5); cursor: pointer; font-variant-numeric: tabular-nums; }
+    border: 1.5px solid #fff; box-shadow: 0 2px 8px rgba(0,0,0,.5); cursor: pointer; font-variant-numeric: tabular-nums; }
   /* ---------- Simulation: Ereignis-/Sensoransicht ---------- */
   .h2-abstand { margin-top: 18px !important; }
-  .sim-an { font-size: 10.5px; font-weight: 700; color: #ffd38a; background: rgba(247,161,75,.15); border-radius: 999px; padding: 1px 7px; }
+  .sim-an { font-size: 10.5px; font-weight: 700; color: #fbbf24; background: rgba(247,161,75,.15); border-radius: 999px; padding: 1px 7px; }
   #alarmListe { display: grid; gap: 4px; max-height: 280px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--bg-3) transparent; }
   .alarm { display: flex; gap: 8px; font-size: 11.5px; line-height: 1.4; padding: 5px 8px; border-radius: 9px; background: rgba(255,255,255,.04); border-left: 3px solid #16a34a; }
-  .alarm[data-key] { cursor: pointer; } .alarm[data-key]:hover { background: rgba(214,51,155,.13); }
+  .alarm[data-key] { cursor: pointer; } .alarm[data-key]:hover { background: var(--bg-3); }
   .alarm.warn { border-left-color: #d97706; } .alarm.alarm { border-left-color: #dc2626; } .alarm.off { border-left-color: #6b7280; } .alarm.ev { border-left-color: var(--orange); background: rgba(247,161,75,.08); }
   .alarm .z { font-weight: 800; font-variant-numeric: tabular-nums; color: var(--text-muted); }
   .r-abschnitt { margin-top: 6px; padding-top: 12px; border-top: 1px solid var(--linie); font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase;
-    background: linear-gradient(90deg, var(--pink), var(--orange)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    color: var(--pink); }
   .r-reihe { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .r-feld input[type=time], .r-feld input[type=number] { font-size: 13px; padding: 7px 10px; border: 1px solid rgba(255,255,255,.14); border-radius: 10px; width: 100%; background: rgba(255,255,255,.05); color: var(--text); font-family: inherit; color-scheme: dark; }
   .s-ausloesen, .s-check { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; color: #fff; cursor: pointer; }
   .s-ausloesen input, .s-check input { accent-color: var(--magenta); width: 16px; height: 16px; }
   .s-info { font-size: 11.5px; color: var(--text-muted); font-weight: 500; line-height: 1.5; letter-spacing: 0; }
   .s-info b { color: var(--text); }
-  .s-warn { font-size: 12px; color: #ffd38a; background: rgba(247,161,75,.12); border-radius: 10px; padding: 7px 10px; }
-  #rechts.sensor-modus .r-tabs { display: none; }
+  .s-warn { font-size: 12px; color: #fbbf24; background: rgba(247,161,75,.12); border-radius: 10px; padding: 7px 10px; }
+  #rechts.sensor-modus .r-tabs, #rechts.sensor-modus .r-kopf { display: none; }
+  #rechts.sensor-modus #rInhalt { padding-top: 14px; }
+  .r-abschnitt.erst { margin-top: 0; padding-top: 0; border-top: 0; }
+  .s-typen { display: grid; gap: 6px; }
+  .s-typ { display: grid; grid-template-columns: 28px 1fr auto auto auto; gap: 8px; align-items: center; background: var(--bg-2); border: 1px solid var(--linie); border-radius: 10px; padding: 6px 8px; }
+  .s-typ.versteckt .s-sym, .s-typ.versteckt .s-typ-txt { opacity: .45; }
+  .s-sym { width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 800; font-size: 12px; border: 2px solid #fff; flex-shrink: 0; }
+  .s-sym.klein { width: 18px; height: 18px; font-size: 9px; border-width: 1.5px; }
+  .s-typ-txt { min-width: 0; }
+  .s-typ-txt b { display: block; font-size: 12.5px; color: #fff; line-height: 1.25; }
+  .s-typ-txt small { display: block; font-size: 10.5px; color: var(--text-muted); line-height: 1.3; font-weight: 500; }
+  .s-anz { font-size: 11px; font-weight: 800; min-width: 22px; text-align: center; background: var(--bg-3); border-radius: 999px; padding: 1px 6px; font-variant-numeric: tabular-nums; }
+  .s-auge { width: 28px; height: 24px; border-radius: 7px; border: 1px solid var(--linie); background: transparent; color: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0; }
+  .s-auge:hover { background: var(--bg-3); }
+  .s-typ.versteckt .s-auge { color: var(--text-muted); border-style: dashed; }
+  .s-setzen { font-size: 11px; font-weight: 700; background: var(--akzent); color: #fff; border: 0; border-radius: 7px; padding: 5px 8px; cursor: pointer; white-space: nowrap; font-family: inherit; }
+  .s-setzen:hover { background: var(--lila); }
+  .s-liste { display: grid; gap: 4px; max-height: 230px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--bg-3) transparent; }
+  .s-zeile { display: grid; grid-template-columns: auto auto 1fr auto auto; gap: 8px; align-items: center; padding: 5px 6px 5px 8px; border-radius: 8px; background: var(--bg-2); border: 1px solid transparent; cursor: pointer; font-size: 12px; }
+  .s-zeile:hover { border-color: var(--bg-3); background: #253247; }
+  .s-zeile.gewaehlt { border-color: var(--teal); }
+  .s-zeile input { accent-color: var(--teal); margin: 0; }
+  .s-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+  .s-wertchen { font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums; display: flex; align-items: center; gap: 5px; white-space: nowrap; color: var(--text-muted); }
+  .s-wertchen i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+  .s-del { background: transparent; border: 1px solid transparent; cursor: pointer; color: var(--fehler); font-size: 12px; padding: 2px 5px; border-radius: 6px; }
+  .s-del:hover { border-color: var(--fehler); }
+  .s-messungen { display: grid; gap: 12px; }
+  .s-karte { background: var(--bg-2); border: 1px solid var(--linie); border-radius: 12px; padding: 12px; display: grid; gap: 10px; }
+  .s-karte-kopf { display: flex; align-items: center; gap: 9px; }
+  .s-titel { flex: 1; min-width: 0; }
+  .s-titel b { display: block; font-size: 13.5px; color: #fff; overflow-wrap: anywhere; }
+  .s-titel small { display: block; font-size: 11px; color: var(--text-muted); }
+  .s-karte-kopf button { background: transparent; border: 1px solid var(--linie); color: var(--text); border-radius: 7px; width: 26px; height: 26px; cursor: pointer; font-size: 15px; line-height: 1; flex-shrink: 0; }
+  .s-karte-kopf button:hover { background: var(--bg-3); }
+  .s-manip { font-size: 11.5px; line-height: 1.45; background: rgba(168,85,247,.14); border: 1px solid rgba(168,85,247,.55); color: #e9d5ff; border-radius: 9px; padding: 7px 10px; }
+  details.s-lage summary { cursor: pointer; font-size: 11.5px; font-weight: 700; color: var(--text-muted); }
+  details.s-lage .s-info { margin-top: 6px; }
+  .hy-liste { display: grid; gap: 3px; max-height: 170px; overflow-y: auto; background: rgba(255,255,255,.03); border: 1px solid var(--linie); border-radius: 10px; padding: 6px 8px; scrollbar-width: thin; }
+  .hy-liste label { display: flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 500; color: var(--text); letter-spacing: 0; cursor: pointer; }
+  .hy-liste input { accent-color: var(--teal); }
+  .hy-liste small { color: var(--text-muted); }
+  .hy-farbe { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+  #dialog input[type=time] { font-size: 13px; padding: 7px 10px; border: 1px solid rgba(255,255,255,.14); border-radius: 10px; background: rgba(255,255,255,.05); color: var(--text); font-family: inherit; color-scheme: dark; width: 140px; }
+  #dialog .f-start, #dialog .f-ende { display: inline-grid; }
+  #dialog .hinweis-text { font-size: 11.5px; font-weight: 500; color: var(--text-muted); line-height: 1.5; letter-spacing: 0; background: rgba(255,255,255,.04); border-radius: 9px; padding: 8px 10px; }
+  #dialog .optionen.lang { max-height: 150px; overflow-y: auto; border: 1px solid var(--linie); border-radius: 10px; padding: 6px 8px; }
+  /* ---------- Suche ---------- */
+  #suche { position: relative; flex: 0 1 300px; min-width: 120px; }
+  #suche .such-icon { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--text-muted); pointer-events: none; }
+  #suchFeld { width: 100%; font-family: inherit; font-size: 13px; padding: 8px 10px 8px 32px; border-radius: 10px; border: 1px solid var(--linie); background: var(--bg-2); color: var(--text); }
+  #suchFeld::placeholder { color: var(--text-muted); }
+  #suchFeld:focus { outline: 2px solid var(--teal); outline-offset: 0; border-color: transparent; }
+  #suchErgebnis { position: absolute; top: calc(100% + 6px); right: 0; width: max(100%, 420px); max-width: calc(100vw - 16px); max-height: 72vh; overflow-y: auto; background: var(--bg-2); border: 1px solid var(--linie);
+    border-radius: 12px; box-shadow: 0 16px 40px rgba(0,0,0,.55); padding: 6px; scrollbar-width: thin; }
+  .such-gruppe { font-size: 10px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--text-muted); padding: 8px 10px 3px; }
+  .such-treffer { display: grid; gap: 1px; padding: 6px 10px; border-radius: 8px; cursor: pointer; }
+  .such-treffer b { font-size: 13px; color: #fff; font-weight: 700; }
+  .such-treffer small { font-size: 11px; color: var(--text-muted); }
+  .such-treffer mark { background: transparent; color: var(--teal); }
+  .such-treffer.aktiv, .such-treffer:hover { background: var(--bg-3); box-shadow: inset 3px 0 0 var(--teal); }
+  .such-leer { font-size: 12.5px; color: var(--text-muted); padding: 12px; }
+  .blink { animation: blink 1.6s ease-out; }
+  @keyframes blink { 0%, 45% { box-shadow: 0 0 0 3px var(--teal); } 100% { box-shadow: 0 0 0 3px transparent; } }
   .s-status { display: flex; align-items: center; gap: 8px; font-size: 13px; }
   .s-status .punkt { width: 12px; height: 12px; border-radius: 50%; box-shadow: 0 0 0 3px rgba(255,255,255,.12); }
   .s-werte { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 8px; }
@@ -321,7 +407,8 @@
     body.links-zu #legende.offen { transform: translateX(0); }
     #rechts { width: min(92vw, 380px); box-shadow: -8px 0 24px rgba(0,0,0,.4); z-index: 1004; }
   }
-  @media (max-width: 560px) { #titelleiste .titel { display: none; } #titelleiste { justify-content: space-between; gap: 5px; padding: 0 6px; }
+  @media (max-width: 1100px) { #titelleiste .untertitel { display: none; } }
+  @media (max-width: 560px) { #titelleiste .titel { display: none; } #suche { flex: 1; } #suchErgebnis { position: fixed; left: 8px; right: 8px; top: calc(var(--titel-hoehe) + 4px); width: auto; } #titelleiste { justify-content: space-between; gap: 5px; padding: 0 6px; }
     #tabs { padding: 3px; gap: 2px; } #tabs button { padding: 5px 7px; } #legendeToggle { padding: 5px 8px; } }
 </style>
 
@@ -335,9 +422,14 @@
     <h1>Kooperatives und vernetztes Verkehrsmanagement: Potsdam, Korridor Ost</h1>
     <div class="untertitel">Verkehrsnachfrage · Netze · Knotenpunkte · Konfliktbereiche · Sensorstandorte · Verkehrsströme</div>
   </div>
+  <div id="suche" role="search">
+    <svg class="such-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg>
+    <input id="suchFeld" type="search" placeholder="Suchen, z. B. Sensor, Pegel, L40 …" autocomplete="off" spellcheck="false" aria-label="Suche" title="Suche (Taste /)">
+    <div id="suchErgebnis" hidden></div>
+  </div>
   <nav id="tabs" aria-label="Ansicht">
     <button data-tab="bestand" class="aktiv">Bestandsanalyse</button>
-    <button data-tab="ereignisse">Ereignisse</button>
+    <button data-tab="ereignisse">Simulation</button>
   </nav>
 </header>
 
@@ -366,25 +458,24 @@
   </p>
  </div>
  <div class="seite" id="seiteEreignisse" hidden>
-  <h2>Verkehrsereignisse</h2>
+  <h2>Ereignisse</h2>
   <div class="aktionen">
-    <button id="btnEreignisseAlle" title="Alle Ereignis-Markierungen in der Karte ein- bzw. ausblenden">◉ Alles ein-/ausblenden</button>
+    <button id="btnEreignisseAlle" title="Alle Ereignis-Markierungen in der Karte ein- bzw. ausblenden">◉ Alle Markierungen ein/aus</button>
   </div>
   <div id="ereignisListe"></div>
-  <button class="btn-gross" id="btnEreignisNeu">＋ Ereignis hinzufügen</button>
   <h2 class="h2-abstand">Sensor-Meldungen bis <span id="alarmZeit">07:30</span></h2>
   <div id="alarmListe"></div>
   <p class="hinweis">
-    <b>Klick</b> auf ein Ereignis öffnet rechts die Details. Unter „Situation“ kannst du Kategorie, Auffälligkeit, Beschreibung und die räumliche Zuordnung bearbeiten,
-    optional mit einer <b>Kartenmarkierung</b> (Punkt oder Strecke). Alles wird im Browser gespeichert und beim Exportieren mitgesichert.<br><br>
-    <b>Simulation:</b> Unter „Situation → Simulation“ ein Ereignis auslösen (Beginn, Dauer, Stärke), dann mit der Zeitleiste unten die Uhr vordrehen.
-    Sensoren setzt du in der Bestandsanalyse unter <b>Sensorkonzept → „+“</b>. Normalbetrieb: Tageswerte und Ganglinien der Kordonerhebung Potsdam 2016, sonst Annahmen.
+    <b>Schalter</b> löst ein Ereignis in der Simulation aus, <b>Klick</b> auf ein Ereignis öffnet rechts die Details (Situation, Zeitraum, Stärke, Kartenmarkierung).
+    Mit der <b>Zeitleiste</b> unten drehst du die Uhr vor. Sensoren setzt und vergleichst du rechts unter <b>Sensorik</b>.<br><br>
+    Normalbetrieb: Tageswerte und Ganglinien der Kordonerhebung Potsdam 2016, sonst Annahmen. Alles wird im Browser gespeichert und beim Exportieren mitgesichert.
   </p>
  </div>
 </aside>
 
-<aside id="rechts" aria-label="Ereignisdetails">
-  <div class="r-kopf"><span class="idx" id="rIdx">E1</span><b id="rTitel"></b><button id="rZu" title="Leiste ausblenden">›</button></div>
+<aside id="rechts" aria-label="Sensorik und Ereignisdetails">
+  <div class="r-ansicht"><button data-ansicht="sensor">Sensorik</button><button data-ansicht="ereignis">Ereignis</button><button id="rZu" title="Leiste ausblenden">›</button></div>
+  <div class="r-kopf"><span class="idx" id="rIdx">E1</span><b id="rTitel"></b></div>
   <div class="r-tabs">
     <button data-rtab="situation" class="aktiv">Situation</button>
     <button data-rtab="ziele">Ziele</button>
@@ -874,7 +965,7 @@ function zeichneObjekt(k, o) {
       lay = L.marker(o.pos, { icon: icon(fb, hl ? '!' : (k.symbol || '●'), hl ? 28 : (k.stil === 'knoten' ? 18 : 22),
         (hl ? 'knoten-highlight ' : '') + (k.stil === 'bruecke' ? 'marker-bruecke ' : '') + (o.quelle === 'eigen' ? 'marker-eigen' : '')), zIndexOffset: hl ? 1000 : 0 });
     }
-    if (k.sensorTyp) lay.on('click', e => { L.DomEvent.stop(e); lay.closeTooltip(); zeigePopup(k, o, L.latLng(o.pos)); oeffneSensor(k, o); });
+    if (k.sensorTyp) lay.on('click', e => { L.DomEvent.stop(e); lay.closeTooltip(); oeffneSensor(k, o); });
     else lay.on('click', e => { L.DomEvent.stop(e); lay.closeTooltip(); zeigePopup(k, o, L.latLng(o.pos)); zeigeStreetView(o.pos, o.name); });
   } else return;
   lay.bindTooltip(() => ttHtml(k, o), { sticky: true, className: 'info-tt', direction: 'top', opacity: 1 });
@@ -947,13 +1038,16 @@ function feldHtml(f, v) {
     case 'farbe': return `<input type="color" name="${f.name}" value="${esc(val || '#000000')}">`;
     case 'checkbox': return `<span class="einzel"><input type="checkbox" name="${f.name}" ${val ? 'checked' : ''}> ${esc(f.text || '')}</span>`;
     case 'radio': return `<div class="optionen">${f.optionen.map(op => `<label><input type="radio" name="${f.name}" value="${esc(op.wert)}" ${op.wert === val ? 'checked' : ''}> ${esc(op.text)}</label>`).join('')}</div>`;
-    case 'checks': { const set = new Set(val || []); return `<div class="optionen">${f.optionen.map(op => `<label><input type="checkbox" name="${f.name}" value="${esc(op)}" ${set.has(op) ? 'checked' : ''}> ${esc(op)}</label>`).join('')}</div>`; }
+    case 'checks': { const set = new Set(val || []); return `<div class="optionen${f.lang ? ' lang' : ''}">${f.optionen.map(op => { const w = op.wert ?? op, t = op.text ?? op; return `<label><input type="checkbox" name="${f.name}" value="${esc(w)}" ${set.has(w) ? 'checked' : ''}> ${esc(t)}</label>`; }).join('')}</div>`; }
+    case 'zeit': return `<input type="time" name="${f.name}" value="${esc(val)}">`;
+    case 'hinweis': return `<div class="hinweis-text">${esc(f.text || '')}</div>`;
     default: return `<input type="text" name="${f.name}" value="${esc(val)}"${ph} ${f.pflicht ? 'required' : ''}>`;
   }
 }
 function leseWerte(form, felder) {
   const w = {};
   felder.forEach(f => {
+    if (f.typ === 'hinweis') return;
     const el = form.elements[f.name];
     if (f.typ === 'checks') w[f.name] = [...form.querySelectorAll(`input[name="${f.name}"]:checked`)].map(i => i.value);
     else if (f.typ === 'checkbox') w[f.name] = el.checked;
@@ -1022,6 +1116,7 @@ const GRUPPEN = {};
   const inhalt = document.getElementById('legendeInhalt');
   KATEGORIEN.forEach(k => (GRUPPEN[k.gruppe] = GRUPPEN[k.gruppe] || []).push(k));
   Object.entries(GRUPPEN).forEach(([gName, liste]) => {
+    if (gName === 'Sensorkonzept') return;
     inhalt.appendChild(gruppenBox(gName, liste.map(k => legendenZeile(k.id, symbolHtml(k),
       `${esc(k.name)}${k.unter ? ` <small>(${esc(k.unter)})</small>` : ''}`, k.layer, () => neuerEintragDialog(k), 'lädt …', () => ladeKategorien([k], { neu: true }))),
       () => ladeKategorien(liste, { neu: true })));
@@ -1593,9 +1688,9 @@ document.getElementById('dateiImport').onchange = ev => {
       eigene = eigene.filter(x => x.id !== e.id); eigene.push(e); n++;
     });
     if (fc.aenderungen && typeof fc.aenderungen === 'object') aenderungen = Object.assign({}, aenderungen, fc.aenderungen);
-    if (Array.isArray(fc.ereignisse)) fc.ereignisse.forEach(x => { const e = normEreignis(x); ereignisse = ereignisse.filter(y => y.id !== e.id); ereignisse.push(e); n++; });
+    if (Array.isArray(fc.ereignisse)) { fc.ereignisse.forEach(x => { const e = normEreignis(x); if (/anschl.*kabelsch/i.test(e.name)) e.name = 'Hybridangriffe'; ereignisse = ereignisse.filter(y => y.id !== e.id); ereignisse.push(e); n++; }); sortiereEreignisse(); }
     speichereEigene(); speichereAend(); speichereStroeme(); speichereEreignisse();
-    KATEGORIEN.forEach(renderKat); renderStroeme(); renderEreignisListe(); renderEreignisKarte(); if (aktivesEreignis) renderRechts(); meldung(`${n} Einträge importiert.`);
+    KATEGORIEN.forEach(renderKat); renderStroeme(); renderEreignisListe(); renderEreignisKarte(); if (document.body.classList.contains('rechts-offen')) renderRechts(); meldung(`${n} Einträge importiert.`);
   }).catch(() => meldung('Datei konnte nicht gelesen werden (GeoJSON erwartet).', true));
   ev.target.value = '';
 };
@@ -1689,23 +1784,30 @@ const PEGEL_POTSDAM = { MW: 97, MHW: 130, HHW: 229, quelle: 'PEGELONLINE (WSV), 
 
 /* ---------- Ereignistypen der Simulation ---------- */
 const SIM_TYPEN = {
-  keiner: { name: '– keiner –' },
-  spursperrung: { name: 'Spursperrung (Baustelle)', start: 360, dauer: 600, gesperrt: 1, richtung: 'beide', farbe: '#f59e0b' },
-  starkregen: { name: 'Gewitter mit Starkregen', start: 990, dauer: 60, staerke: 45, radius: 4000, farbe: '#3b82f6' },
-  kabel: { name: 'Anschlag auf Kabelschächte', start: 300, dauer: 480, radius: 800, bahn: true, farbe: '#a855f7' },
+  keiner: { name: 'ohne Simulationswirkung' },
+  spursperrung: { name: 'Spursperrung', start: 360, dauer: 600, gesperrt: 1, richtung: 'beide', farbe: '#f59e0b' },
+  starkregen: { name: 'Umweltereignis: Gewitter mit Starkregen', start: 990, dauer: 60, staerke: 45, radius: 4000, farbe: '#3b82f6' },
+  hybrid: { name: 'Hybridangriff', start: 300, dauer: 480, linien: [], sensoren: [], manip: 'einfrieren', ampel: false, radius: 800, farbe: '#a855f7' },
   berufsverkehr: { name: 'Verstärkter Berufsverkehr', start: 360, dauer: 210, staerke: 20, farbe: '#ec4899' }
 };
+const MANIP = { einfrieren: 'Werte eingefroren (letzter Wert bleibt stehen)', normal: 'Normalbetrieb vortäuschen', ausreisser: 'unplausible Ausreißer', aus: 'kein Signal' };
+const SCHIENE = new Set(['s7', 're1', 'rb']);
 function typAusName(n) {
   n = (n || '').toLowerCase();
   if (/spur|baustell|sperr/.test(n)) return 'spursperrung';
-  if (/regen|gewitter|unwetter/.test(n)) return 'starkregen';
-  if (/kabel|anschlag|sabotage/.test(n)) return 'kabel';
+  if (/regen|gewitter|unwetter|umwelt/.test(n)) return 'starkregen';
+  if (/kabel|anschlag|sabotage|hybrid|angriff/.test(n)) return 'hybrid';
   if (/berufs|pendler|hvz/.test(n)) return 'berufsverkehr';
   return 'keiner';
 }
 function normSim(e, sim) {
+  // ältere Version: „Anschlag auf Kabelschächte“ (typ kabel) → Hybridangriff
+  if (sim && sim.typ === 'kabel') sim = Object.assign({}, sim, { typ: 'hybrid', linien: sim.bahn ? ['s7', 're1', 'rb'] : [], sensoren: [], manip: 'einfrieren', ampel: true });
   const typ = sim && SIM_TYPEN[sim.typ] ? sim.typ : typAusName(e.name);
-  return Object.assign({ typ, aktiv: false }, SIM_TYPEN[typ], sim && sim.typ === typ ? sim : { typ, aktiv: !!(sim && sim.aktiv) }, { farbe: undefined, name: undefined });
+  const basis = JSON.parse(JSON.stringify(SIM_TYPEN[typ])); delete basis.name; delete basis.farbe; delete basis.bahn;
+  const s = Object.assign({ typ, aktiv: false }, basis, sim && sim.typ === typ ? sim : { aktiv: !!(sim && sim.aktiv) });
+  s.typ = typ; delete s.name; delete s.farbe; delete s.bahn;
+  return s;
 }
 const zeitTxt = m => { m = Math.max(0, Math.min(1439, Math.floor(m))); return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
 const zeitWert = t => { const [h, mm] = String(t || '0:0').split(':').map(Number); return Math.max(0, Math.min(1439, (h || 0) * 60 + (mm || 0))); };
@@ -1805,11 +1907,13 @@ function regenBei(pos, m, evs) {
   });
   return I;
 }
-function kabelBei(pos, m, evs) { return evs.some(x => x.s.typ === 'kabel' && m >= x.von && m < x.bis && x.e.markierung && mAbst(pos, markierungsMitte(x.e.markierung)) <= (x.s.radius || 800)); }
+/* Hybridangriff mit Infrastrukturausfall (Ampeln, Stromversorgung der Sensoren) im Umkreis der Markierung */
+function infraAusBei(pos, m, evs) { return evs.some(x => x.s.typ === 'hybrid' && x.s.ampel && m >= x.von && m < x.bis && x.e.markierung && mAbst(pos, markierungsMitte(x.e.markierung)) <= (x.s.radius || 800)); }
 
 /* ---------- Pegel (Unterführung: schnelle Senke · Gewässer: träge) ---------- */
 function pegelSerie(o, evs) {
   const h = new Float32Array(SIM_MIN), unter = (o.pegelTyp || 'unterfuehrung') === 'unterfuehrung';
+  if (!evs.length) { h.fill(unter ? 0 : PEGEL_POTSDAM.MW); return h; }
   let w = unter ? 0 : PEGEL_POTSDAM.MW, summe = 0;
   for (let m = 0; m < SIM_MIN; m++) {
     const I = regenBei(o.pos, m, evs);
@@ -1833,7 +1937,7 @@ function simuliere(mitEreignissen) {
       const mk = x.e.markierung, im = new Uint8Array(n);
       st.zellen.forEach((z, i) => {
         if (x.s.typ === 'spursperrung' && mk) im[i] = abstZuMarkierung(z.mitte, mk) <= (mk.typ === 'punkt' ? 100 : 35) ? 1 : 0;
-        if (x.s.typ === 'kabel' && mk) im[i] = cfg.stadt && mAbst(z.mitte, markierungsMitte(mk)) <= (x.s.radius || 800) ? 1 : 0;
+        if (x.s.typ === 'hybrid' && x.s.ampel && mk) im[i] = cfg.stadt && mAbst(z.mitte, markierungsMitte(mk)) <= (x.s.radius || 800) ? 1 : 0;
       });
       return im;
     });
@@ -1858,7 +1962,7 @@ function simuliere(mitEreignissen) {
     let fNachfrage = 1;
     evs.forEach(x => {
       if (x.s.typ === 'berufsverkehr') fNachfrage *= 1 + (x.s.staerke || 0) / 100 * rampe(m, x.von, x.bis, 20);
-      if (x.s.typ === 'kabel' && x.s.bahn) fNachfrage *= 1 + 0.06 * rampe(m, x.von, x.bis, 30);
+      if (x.s.typ === 'hybrid' && (x.s.linien || []).length) fNachfrage *= 1 + (x.s.linien.some(id => SCHIENE.has(id)) ? 0.06 : 0.02) * rampe(m, x.von, x.bis, 30);
     });
     // Ausweichverkehr aus der Vorminute verteilen
     zust.forEach(z => z.richt.forEach(r => { r.extra = 0; }));
@@ -1881,10 +1985,10 @@ function simuliere(mitEreignissen) {
           if (I > 0) { kap *= 1 - 0.15 * Math.min(1, I / 30); v *= 1 - 0.25 * Math.min(1, I / 30); }
           evs.forEach((x, ei) => {
             if (!z.bezug[ei][i0] || m < x.von || m >= x.bis) return;
-            if (x.s.typ === 'kabel') kap *= 0.55;
+            if (x.s.typ === 'hybrid') kap *= 0.55;                     // Ampelausfall: Knoten nur noch „rechts vor links“
             if (x.s.typ === 'spursperrung' && (x.s.richtung === 'beide' || Number(x.s.richtung) === r.d)) {
               const rest = spuren - (Number(x.s.gesperrt) || 1);
-              kap = rest > 0 ? rest * zl.kapSpur * 0.9 : 0.45 * zl.kapSpur; v = Math.min(v, 30);
+              kap = rest > 0 ? rest * zl.kapSpur * 0.9 : 0; v = Math.min(v, 30);   // alle Fahrstreifen gesperrt = Vollsperrung
             }
           });
           z.unterZellen.forEach((uz, pi) => { if (uz[i0] && pegel[pegelSensoren[pi].o.key][m] >= 15) kap = 0; });
@@ -1955,7 +2059,7 @@ function sensorBezug(k, o) {
     KATEGORIEN.filter(x => x.oepnv && karte.hasLayer(x.layer) || x.oepnv).forEach(x => objekteVon(x).forEach(lo => (lo.linien || []).forEach(l => {
       const d = abstPunktLinie(o.pos, l); if (d < best.d) best = { d, kat: x, linie: lo.name };
     })));
-    if (best.kat) { const art = best.kat.id === 's7' ? 's7' : best.kat.id === 're1' ? 're1' : best.kat.id === 'rb' ? 'rb' : /tram/.test(best.kat.routeTyp) ? 'tram' : best.kat.routeTyp === 'ferry' ? 'faehre' : 'bus'; b = { oepnv: art, linie: best.linie, d: best.d }; }
+    if (best.kat) { const art = best.kat.id === 's7' ? 's7' : best.kat.id === 're1' ? 're1' : best.kat.id === 'rb' ? 'rb' : /tram/.test(best.kat.routeTyp) ? 'tram' : best.kat.routeTyp === 'ferry' ? 'faehre' : 'bus'; b = { oepnv: art, linie: best.linie, d: best.d, kat: best.kat.id }; }
     else b = { oepnv: 'bus', linie: null, d: null };
   } else if (k.sensorTyp !== 'pegel' && simNetz) {
     let best = { d: 80 };
@@ -1964,10 +2068,27 @@ function sensorBezug(k, o) {
   }
   sensorCache.set(ck, b); return b;
 }
-/* Messwerte eines Sensors zur Minute m (R = Simulationsergebnis) */
+/* Messwerte eines Sensors zur Minute m (R = Simulationsergebnis).
+   messung() liefert, was der Sensor MELDET (ggf. durch einen Hybridangriff verfälscht),
+   messungRoh() den tatsächlichen Zustand. */
+function manipulation(o, m, evs) { return evs.find(x => x.s.typ === 'hybrid' && m >= x.von && m < x.bis && (x.s.sensoren || []).includes(o.key)); }
 function messung(k, o, m, R) {
+  const ev = R.evs.length ? manipulation(o, m, R.evs) : null;
+  if (!ev) return messungRoh(k, o, m, R);
+  const art = ev.s.manip || 'einfrieren'; let r;
+  if (art === 'aus') r = { x: {}, status: 'off', grund: 'kein Signal' };
+  else if (art === 'normal') r = messungRoh(k, o, m, R.basis || R);
+  else if (art === 'einfrieren') { const f = messungRoh(k, o, Math.max(0, ev.von - 1), R); r = { x: Object.assign({}, f.x), status: f.status, grund: f.grund }; }
+  else {
+    const a = messungRoh(k, o, m, R), x = {};
+    Object.keys(a.x).forEach((key, i) => { const z = rauschen(o.key, m, 50 + i); x[key] = Math.max(0, a.x[key] * (z > 0.55 ? 2 + 5 * z : z < -0.55 ? 0.05 : 1 + 0.6 * z)); });
+    r = { x, status: 'warn', grund: 'unplausible Messwerte' };
+  }
+  r.manip = { ev, art }; return r;
+}
+function messungRoh(k, o, m, R) {
   const typ = k.sensorTyp, evs = R.evs, x = {}; let status = 'ok';
-  if (kabelBei(o.pos, m, evs)) return { x: {}, status: 'off', grund: 'Ausfall (Kabelschacht)' };
+  if (infraAusBei(o.pos, m, evs)) return { x: {}, status: 'off', grund: 'Ausfall Strom/Kabelschacht (Hybridangriff)' };
   const nz = salt => rauschen(o.key, m, salt);
   if (typ === 'pegel') {
     const unter = (o.pegelTyp || 'unterfuehrung') === 'unterfuehrung';
@@ -1979,17 +2100,21 @@ function messung(k, o, m, R) {
   const I = regenBei(o.pos, m, evs);
   if (typ === 'fahrgast') {
     const b = sensorBezug(k, o), fb = FAHRGAST_BASIS[b.oepnv];
-    let f = 1;
+    let f = 1, linieAus = false;
     evs.forEach(ev => {
       if (ev.s.typ === 'berufsverkehr') f *= 1 + 0.8 * (ev.s.staerke || 0) / 100 * rampe(m, ev.von, ev.bis, 20);
-      if (ev.s.typ === 'kabel' && ev.s.bahn && m >= ev.von && m < ev.bis && ev.e.markierung && mAbst(o.pos, markierungsMitte(ev.e.markierung)) < 5000) f = fb.bahn ? 0 : f * (1 + 0.35 * rampe(m, ev.von, ev.bis, 20));
+      if (ev.s.typ === 'hybrid' && m >= ev.von && m < ev.bis && (ev.s.linien || []).length) {
+        if (b.kat && ev.s.linien.includes(b.kat)) linieAus = true;
+        else f *= 1 + (ev.s.linien.some(id => SCHIENE.has(id)) && !fb.bahn ? 0.35 : 0.15) * rampe(m, ev.von, ev.bis, 20);   // Fahrgäste weichen aus
+      }
     });
+    if (linieAus) f = 0;
     f *= 1 + 0.12 * Math.min(1, I / 30);
     x.fahrgaeste = Math.max(0, fb.tag * gangAnteil('OEPNV', m) * f * (1 + 0.06 * nz(3)));
     const kap = fb.fahrten * 2 * fb.plaetze * (m < 360 || m > 1260 ? 0.5 : 1);
     x.auslastung = f === 0 ? 0 : 100 * x.fahrgaeste / kap;
     status = f === 0 ? 'alarm' : x.auslastung >= 100 ? 'alarm' : x.auslastung >= 80 ? 'warn' : 'ok';
-    return { x, status, grund: f === 0 ? 'Zugausfall' : '' };
+    return { x, status, grund: f === 0 ? 'Linie ausgefallen (Hybridangriff)' : '' };
   }
   const b = sensorBezug(k, o);
   if (!b) {   // nicht auf dem Simulationsnetz: Nebenstraße mit Grundlast
@@ -2044,13 +2169,15 @@ function simBerechnen() {
   const neuNetz = simNetzUngueltig || !simNetz;
   if (neuNetz) { baueSimNetz(); simRB = null; zeichneLage(); }
   if (!simRB) simRB = simuliere(false);
-  simR = simuliere(true);
-  berechneAlarme(); zeigeZeitMarken(); zeigeZeit(simZeit, true);
+  simR = simuliere(true); simR.basis = simRB;
+  berechneAlarme(); zeigeZeitMarken(); hybridSchluessel = null; zeigeZeit(simZeit, true);
+  if (rechtsModus === 'sensor' && document.body.classList.contains('rechts-offen')) renderSensorRechts();
 }
 function berechneAlarme() {
   simAlarme = [];
   simR.evs.forEach(x => {
-    simAlarme.push({ m: x.von, art: 'ev', text: `<b>${idxVon(x.e)}</b> ${esc(x.e.name)} beginnt` });
+    const det = x.s.typ === 'hybrid' ? ` (${esc(hybridKurz(x.s))})` : x.s.typ === 'spursperrung' ? ` (${esc(spurKurz(x.s))})` : '';
+    simAlarme.push({ m: x.von, art: 'ev', text: `<b>${idxVon(x.e)}</b> ${esc(x.e.name)} beginnt${det}` });
     if (x.bis < SIM_MIN) simAlarme.push({ m: x.bis, art: 'ev', text: `<b>${idxVon(x.e)}</b> ${esc(x.e.name)} endet` });
   });
   alleSensoren().forEach(({ k, o }) => {
@@ -2120,6 +2247,16 @@ function sensorTooltip(k, o) {
 }
 karte.on('layeradd layerremove', ev => { if (KATEGORIEN.some(k => k.sensorTyp && k.layer === ev.layer)) aktualisiereWerte(Math.floor(simZeit)); });
 
+const HYBRID_LAYER = L.layerGroup().addTo(karte); let hybridSchluessel = null;
+function aktualisiereHybrid(m) {
+  const ids = new Set();
+  if (simR) simR.evs.forEach(x => { if (x.s.typ === 'hybrid' && m >= x.von && m < x.bis) (x.s.linien || []).forEach(id => ids.add(id)); });
+  const key = [...ids].sort().join(','); if (key === hybridSchluessel) return; hybridSchluessel = key;
+  HYBRID_LAYER.clearLayers();
+  ids.forEach(id => { const k = KAT[id]; if (!k) return; objekteVon(k).forEach(o => { if ((o.linien || []).length)
+    L.polyline(o.linien, { pane: 'ereignisse', color: '#ef4444', weight: 5, opacity: .95, dashArray: '2 9', lineCap: 'round', interactive: false }).addTo(HYBRID_LAYER); }); });
+}
+
 /* ---------- Zeitleiste ---------- */
 const zRegler = document.getElementById('zRegler'), zUhr = document.getElementById('zUhr'), zPlay = document.getElementById('zPlay'), zTempo = document.getElementById('zTempo');
 function zeigeZeit(t, voll = false) {
@@ -2127,7 +2264,7 @@ function zeigeZeit(t, voll = false) {
   zRegler.value = m; zUhr.textContent = zeitTxt(m);
   zRegler.style.setProperty('--p', (m / (SIM_MIN - 1) * 100) + '%');
   if (!simR || (!voll && m === alt)) return;
-  aktualisiereLage(m); aktualisiereWerte(m); aktualisiereAlarmListe(m);
+  aktualisiereLage(m); aktualisiereWerte(m); aktualisiereAlarmListe(m); aktualisiereHybrid(m);
   if (rechtsModus === 'sensor' && document.body.classList.contains('rechts-offen')) aktualisiereSensorPanel(m);
   try { localStorage.setItem('pko_simzeit', String(m)); } catch (e) { /* egal */ }
 }
@@ -2153,148 +2290,314 @@ zPlay.onclick = () => {
 document.getElementById('zLage').addEventListener('change', ev => { if (ev.target.checked) { LAGE_LAYER.addTo(karte); lageLinien.forEach(x => { x.farbe = null; }); aktualisiereLage(Math.floor(simZeit)); } else karte.removeLayer(LAGE_LAYER); });
 if (document.getElementById('zLage').checked) LAGE_LAYER.addTo(karte);
 
-/* ---------- Alarmprotokoll (Tab „Ereignisse“) ---------- */
+/* ---------- Alarmprotokoll (Tab „Simulation“) ---------- */
 function aktualisiereAlarmListe(m) {
   const box = document.getElementById('alarmListe'); if (!box) return;
   document.getElementById('alarmZeit').textContent = zeitTxt(m);
   const bis = simAlarme.filter(a => a.m <= m).slice(-40).reverse();
   box.innerHTML = bis.length ? bis.map(a => `<div class="alarm ${a.art}"${a.key ? ` data-key="${esc(a.key)}" data-kat="${a.kat}"` : ''}><span class="z">${zeitTxt(a.m)}</span><span>${a.text}</span></div>`).join('')
-    : `<div class="leer-hinweis">${alleSensoren().length ? 'Bis hierhin keine Auffälligkeiten.' : 'Noch keine Sensoren gesetzt (Bestandsanalyse → Sensorkonzept → „+“).'}</div>`;
+    : `<div class="leer-hinweis">${alleSensoren().length ? 'Bis hierhin keine Auffälligkeiten.' : 'Noch keine Sensoren gesetzt (rechts unter Sensorik → „＋ setzen“).'}</div>`;
   box.querySelectorAll('[data-key]').forEach(d => d.onclick = () => { const k = KAT[d.dataset.kat], o = k && objekteVon(k).find(x => x.key === d.dataset.key); if (o) { oeffneSensor(k, o); karte.panTo(o.pos); } });
 }
 
-/* ---------- Rechte Leiste: Sensoransicht ---------- */
-let rechtsModus = 'ereignis', aktiverSensor = null, sensorChart = null;
-function oeffneSensor(k, o) {
-  rechtsModus = 'sensor'; aktiverSensor = { kat: k.id, key: o.key };
-  document.body.classList.add('rechts-verfuegbar'); renderRechts(); setzeRechts(true);
+/* ---------- Rechte Leiste: Sensorik (Simulationstab) ----------
+   Oben alle platzierbaren Sensortypen, darunter die platzierten Sensoren,
+   unten die Messungen der ausgewählten Sensoren (Auswahl wird gespeichert). */
+const SENSOR_INFO = {
+  schleife: 'Verkehrsstärke, Geschwindigkeit und Belegung am Querschnitt',
+  radar: 'Geschwindigkeit, Verkehrsstärke und Lkw-Anteil',
+  video: 'Verkehrsstärke, Rückstaulänge und Radverkehr',
+  bt: 'Reise- und Verlustzeit über Wiedererkennung',
+  fcd: 'Geschwindigkeit und Reisezeit aus Fahrzeugdaten',
+  crowd: 'Stau- und Störungsmeldungen aus Apps',
+  pegel: 'Wasserstand in Unterführungen oder Gewässern',
+  fahrgast: 'Fahrgäste und Auslastung einer ÖPNV-Linie'
+};
+const SP_WAHL = 'pko_sensorwahl_v1';
+let rechtsModus = 'sensor', sensorWahl = lsLesen(SP_WAHL, []);
+const sensorCharts = new Map();
+if (!Array.isArray(sensorWahl)) sensorWahl = [];
+const speichereWahl = () => lsSchreiben(SP_WAHL, sensorWahl);
+const sensorKats = () => KATEGORIEN.filter(k => k.sensorTyp);
+function findeSensorKey(kat, key) { const k = KAT[kat]; const o = k && objekteVon(k).find(x => x.key === key); return o && o.pos ? { k, o } : null; }
+function gewaehlteSensoren() { return sensorWahl.map(w => findeSensorKey(w.kat, w.key)).filter(Boolean); }
+function waehleSensor(k, o, an) {
+  sensorWahl = sensorWahl.filter(w => w.key !== o.key);
+  if (an) sensorWahl.unshift({ kat: k.id, key: o.key });
+  speichereWahl();
 }
-function findeSensor() { const k = aktiverSensor && KAT[aktiverSensor.kat]; const o = k && objekteVon(k).find(x => x.key === aktiverSensor.key); return o ? { k, o } : null; }
-function renderSensorRechts() {
-  const s = findeSensor(), inh = document.getElementById('rInhalt');
-  document.getElementById('rechts').classList.add('sensor-modus');
-  if (!s) { document.getElementById('rTitel').textContent = 'Sensor'; inh.innerHTML = '<div class="r-leer">Dieser Sensor existiert nicht mehr.</div>'; return; }
-  const { k, o } = s, typ = k.sensorTyp, b = sensorBezug(k, o);
-  document.getElementById('rIdx').textContent = k.symbol || '◉';
-  document.getElementById('rIdx').style.background = k.farbe;
-  document.getElementById('rTitel').textContent = o.name;
-  let lage = '';
-  if (typ === 'pegel') lage = (o.pegelTyp || 'unterfuehrung') === 'unterfuehrung' ? 'Unterführung / Senke: Warnung ab 5 cm, Sperrung ab 15 cm (sperrt Simulationsstrecken im Umkreis von 60 m).' : `Gewässerpegel. Grundwert = Mittelwasser ${PEGEL_POTSDAM.MW} cm (${PEGEL_POTSDAM.quelle}). Warnung ab MHW ${PEGEL_POTSDAM.MHW} cm. <span id="pegelLive"></span>`;
-  else if (typ === 'fahrgast') lage = b.linie ? `Zählt auf: <b>${esc(b.linie)}</b> (${FAHRGAST_BASIS[b.oepnv].name}), ${Math.round(b.d)} m entfernt. Grundwerte: Annahme ${FAHRGAST_BASIS[b.oepnv].tag.toLocaleString('de-DE')} Fahrgäste/Tag im Querschnitt.` : 'Keine ÖPNV-Linie im Umkreis von 300 m gefunden, es wird ein Bus-Querschnitt angenommen.';
-  else lage = b ? `Strecke: <b>${esc(b.st.cfg.name)}</b> (${Math.round(b.d)} m entfernt)<br><span class="optional">${esc(b.st.cfg.quelle)}</span>` : 'Nicht auf dem Simulationsnetz: Grundlast einer Nebenstraße (ca. 8.000 Kfz/24h). Für Ereigniswirkungen auf B1, L40, A115, Großbeeren- oder Breitscheidstraße setzen.';
+function oeffneSensorik() { rechtsModus = 'sensor'; document.body.classList.add('rechts-verfuegbar'); renderRechts(); setzeRechts(true); }
+function oeffneSensor(k, o) {
+  waehleSensor(k, o, true); oeffneSensorik();
+  const el = document.querySelector(`.s-karte[data-key="${CSS.escape(o.key)}"]`);
+  if (el) { el.scrollIntoView({ block: 'nearest' }); aufleuchten(el); }
+}
+function loescheSensor(k, o) {
+  loescheObjekt(k, o);
+  if (!findeSensorKey(k.id, o.key)) {
+    waehleSensor(k, o, false);
+    ereignisse.forEach(e => { if ((e.sim.sensoren || []).includes(o.key)) e.sim.sensoren = e.sim.sensoren.filter(x => x !== o.key); }); speichereEreignisse();
+    if (rechtsModus === 'sensor') renderSensorRechts();
+  }
+}
+function zerstoereCharts() { sensorCharts.forEach(c => c.destroy()); sensorCharts.clear(); }
+function sensorLage(k, o) {
+  const typ = k.sensorTyp, b = sensorBezug(k, o);
+  if (typ === 'pegel') return (o.pegelTyp || 'unterfuehrung') === 'unterfuehrung' ? 'Unterführung / Senke: Warnung ab 5 cm, Sperrung ab 15 cm (sperrt Simulationsstrecken im Umkreis von 60 m).' : `Gewässerpegel. Grundwert = Mittelwasser ${PEGEL_POTSDAM.MW} cm (${PEGEL_POTSDAM.quelle}). Warnung ab MHW ${PEGEL_POTSDAM.MHW} cm. <span class="pegel-live"></span>`;
+  if (typ === 'fahrgast') return b.linie ? `Zählt auf: <b>${esc(b.linie)}</b> (${FAHRGAST_BASIS[b.oepnv].name}), ${Math.round(b.d)} m entfernt. Grundwerte: Annahme ${FAHRGAST_BASIS[b.oepnv].tag.toLocaleString('de-DE')} Fahrgäste/Tag im Querschnitt.` : 'Keine ÖPNV-Linie im Umkreis von 300 m gefunden, es wird ein Bus-Querschnitt angenommen.';
+  return b ? `Strecke: <b>${esc(b.st.cfg.name)}</b> (${Math.round(b.d)} m entfernt, ${b.st.cfg.spuren} Fahrstreifen je Richtung)<br><span class="optional">${esc(b.st.cfg.quelle)}</span>` : 'Nicht auf dem Simulationsnetz: Grundlast einer Nebenstraße (ca. 8.000 Kfz/24h). Für Ereigniswirkungen auf B1, L40, A115, Großbeeren- oder Breitscheidstraße setzen.';
+}
+function sensorKarteHtml(k, o) {
+  const typ = k.sensorTyp, b = sensorBezug(k, o);
   const richtungsWahl = b && b.st ? `<label class="r-feld">Fahrtrichtung<select data-s="richtung"><option value="beide"${o.richtung == null || o.richtung === 'beide' ? ' selected' : ''}>beide Richtungen</option>${b.st.cfg.richtungen.map((r, d) => `<option value="${d}"${String(o.richtung) === String(d) ? ' selected' : ''}>${esc(r)}</option>`).join('')}</select></label>` : '';
   const pegelWahl = typ === 'pegel' ? `<label class="r-feld">Pegelart<select data-s="pegelTyp"><option value="unterfuehrung"${(o.pegelTyp || 'unterfuehrung') === 'unterfuehrung' ? ' selected' : ''}>Unterführung / Senke</option><option value="gewaesser"${o.pegelTyp === 'gewaesser' ? ' selected' : ''}>Gewässer (Havel/Nuthe)</option></select></label>` : '';
-  inh.innerHTML = `
-    <div class="s-status" id="sStatus"></div>
-    <div class="s-werte" id="sWerte"></div>
-    <div class="s-chart"><canvas id="sChart"></canvas></div>
-    <div class="s-legende">Durchgezogen: Simulation mit ausgelösten Ereignissen · gestrichelt: Normalbetrieb · senkrechte Linie: aktuelle Uhrzeit</div>
+  return `<div class="s-karte" data-key="${esc(o.key)}">
+    <div class="s-karte-kopf"><span class="s-sym" style="background:${k.farbe}">${k.symbol || '●'}</span><span class="s-titel"><b>${esc(o.name)}</b><small>${esc(k.name)}</small></span><button data-sa="zu" title="Aus den Messungen entfernen">×</button></div>
+    <div class="s-status" data-x="status"></div>
+    <div class="s-manip" data-x="manip" hidden></div>
+    <div class="s-werte" data-x="werte"></div>
+    <div class="s-chart"><canvas></canvas></div>
     ${richtungsWahl}${pegelWahl}
-    <div class="r-feld">Lage<div class="s-info">${lage}</div></div>
-    <div class="markierung-box"><button data-sa="csv">⭳ Messdaten als CSV</button><button data-sa="edit">✎ Bearbeiten</button><button data-sa="sv">👁 Street View</button><button data-sa="zeigen">In Karte zeigen</button></div>`;
-  inh.querySelectorAll('[data-s]').forEach(el => el.addEventListener('change', () => {
-    const v = el.value; aendereObjekt(k, o, { [el.dataset.s]: v === 'beide' || isNaN(Number(v)) ? v : Number(v) });
-    sensorCache.clear(); if (el.dataset.s === 'pegelTyp') simPlanen(); else { berechneAlarme(); zeigeZeit(simZeit, true); }
-    const neu = findeSensor(); if (neu) { aktiverSensor.key = neu.o.key; renderSensorRechts(); }
-  }));
-  inh.querySelector('[data-sa=csv]').onclick = () => sensorCsv(k, o);
-  inh.querySelector('[data-sa=edit]').onclick = () => bearbeiteObjekt(k, o);
-  inh.querySelector('[data-sa=sv]').onclick = () => zeigeStreetView(o.pos, o.name);
-  inh.querySelector('[data-sa=zeigen]').onclick = () => karte.setView(o.pos, Math.max(karte.getZoom(), 16));
-  if (typ === 'pegel' && o.pegelTyp === 'gewaesser') fetch('https://www.pegelonline.wsv.de/webservices/rest-api/v2/stations/POTSDAM/W/currentmeasurement.json')
-    .then(r => r.json()).then(j => { const el = document.getElementById('pegelLive'); if (el) el.innerHTML = `Aktuell laut PEGELONLINE (live): <b>${Math.round(j.value)} cm</b> (${new Date(j.timestamp).toLocaleString('de-DE')}).`; }).catch(() => {});
-  baueSensorChart(k, o);
+    <details class="s-lage"><summary>Lage und Datengrundlage</summary><div class="s-info">${sensorLage(k, o)}</div></details>
+    <div class="markierung-box"><button data-sa="zeigen">In Karte zeigen</button><button data-sa="sv">👁 Street View</button><button data-sa="edit">✎ Bearbeiten</button><button data-sa="csv">⭳ CSV</button><button class="gefahr" data-sa="del">🗑 Löschen</button></div>
+  </div>`;
+}
+function renderSensorRechts() {
+  const inh = document.getElementById('rInhalt'), scroll = inh.scrollTop;
+  document.getElementById('rechts').classList.add('sensor-modus');
+  zerstoereCharts();
+  const alle = alleSensoren(), gew = gewaehlteSensoren(), gewKeys = new Set(gew.map(s => s.o.key));
+  const typen = sensorKats().map(k => {
+    const n = objekteVon(k).filter(o => o.pos).length, sicht = karte.hasLayer(k.layer);
+    return `<div class="s-typ${sicht ? '' : ' versteckt'}" data-kat="${k.id}"><span class="s-sym" style="background:${k.farbe}">${k.symbol || '●'}</span>
+      <span class="s-typ-txt"><b>${esc(k.name)}</b><small>${esc(SENSOR_INFO[k.sensorTyp] || '')}</small></span>
+      <span class="s-anz" title="${n} platziert">${n}</span>
+      <button class="s-auge" data-a="auge" title="${sicht ? 'In der Karte ausblenden' : 'In der Karte einblenden'}">${AUGE(!sicht)}</button>
+      <button class="s-setzen" data-a="setzen" title="Neuen Sensor dieses Typs in die Karte setzen">＋ setzen</button></div>`;
+  }).join('');
+  const liste = alle.length ? alle.map(({ k, o }) => `<div class="s-zeile${gewKeys.has(o.key) ? ' gewaehlt' : ''}" data-kat="${k.id}" data-key="${esc(o.key)}">
+      <input type="checkbox" title="Messung unten anzeigen"${gewKeys.has(o.key) ? ' checked' : ''}><span class="s-sym klein" style="background:${k.farbe}" title="${esc(k.name)}">${k.symbol || '●'}</span>
+      <span class="s-name" title="${esc(o.name)} · ${esc(k.name)}">${esc(o.name)}</span><span class="s-wertchen"></span>
+      <button class="s-del" title="Sensor löschen">🗑</button></div>`).join('')
+    : '<div class="leer-hinweis">Noch keine Sensoren platziert: oben einen Typ wählen und „＋ setzen“.</div>';
+  inh.innerHTML = `
+    <div class="r-abschnitt erst">Platzierbare Sensoren</div><div class="s-typen">${typen}</div>
+    <div class="r-abschnitt">Platzierte Sensoren (${alle.length})</div><div class="s-liste">${liste}</div>
+    <div class="r-abschnitt">Messungen${gew.length ? ` (${gew.length})` : ''}</div>
+    <div class="s-messungen">${gew.length ? gew.map(s => sensorKarteHtml(s.k, s.o)).join('') : '<div class="r-leer">Sensor oben anhaken oder in der Karte anklicken, um seine Messwerte zu sehen.</div>'}</div>
+    ${gew.length ? '<div class="s-legende">Durchgezogen: gemeldete Werte mit ausgelösten Ereignissen · gestrichelt: Normalbetrieb · weiß gepunktet: tatsächlicher Zustand bei manipuliertem Sensor · senkrechte Linie: aktuelle Uhrzeit (Klick ins Diagramm springt dorthin).</div>' : ''}`;
+  inh.querySelectorAll('.s-typ').forEach(z => {
+    const k = KAT[z.dataset.kat];
+    z.querySelector('[data-a=setzen]').onclick = () => neuerSensorDialog(k);
+    z.querySelector('[data-a=auge]').onclick = () => { if (karte.hasLayer(k.layer)) karte.removeLayer(k.layer); else k.layer.addTo(karte); renderSensorRechts(); };
+  });
+  inh.querySelectorAll('.s-zeile').forEach(z => {
+    const s = findeSensorKey(z.dataset.kat, z.dataset.key); if (!s) return;
+    z.querySelector('input').onchange = ev => { waehleSensor(s.k, s.o, ev.target.checked); renderSensorRechts(); };
+    z.querySelector('.s-del').onclick = ev => { ev.stopPropagation(); loescheSensor(s.k, s.o); };
+    z.addEventListener('click', ev => {
+      if (ev.target.closest('input, button')) return;
+      karte.setView(s.o.pos, Math.max(karte.getZoom(), 16));
+      if (!gewKeys.has(s.o.key)) { waehleSensor(s.k, s.o, true); renderSensorRechts(); }
+      const c = inh.querySelector(`.s-karte[data-key="${CSS.escape(s.o.key)}"]`); if (c) { c.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); aufleuchten(c); }
+    });
+  });
+  gew.forEach(({ k, o }) => bindeSensorKarte(k, o, inh.querySelector(`.s-karte[data-key="${CSS.escape(o.key)}"]`)));
+  inh.scrollTop = scroll;
   aktualisiereSensorPanel(Math.floor(simZeit));
 }
+function bindeSensorKarte(k, o, el) {
+  if (!el) return;
+  el.querySelectorAll('[data-s]').forEach(s => s.addEventListener('change', () => {
+    const v = s.value; aendereObjekt(k, o, { [s.dataset.s]: v === 'beide' || isNaN(Number(v)) ? v : Number(v) });
+    sensorCache.clear(); if (s.dataset.s !== 'pegelTyp') { berechneAlarme(); zeigeZeit(simZeit, true); renderSensorRechts(); }
+  }));
+  const a = n => el.querySelector(`[data-sa=${n}]`);
+  a('zu').onclick = () => { waehleSensor(k, o, false); renderSensorRechts(); };
+  a('zeigen').onclick = () => karte.setView(o.pos, Math.max(karte.getZoom(), 16));
+  a('sv').onclick = () => zeigeStreetView(o.pos, o.name);
+  a('edit').onclick = () => bearbeiteObjekt(k, o);
+  a('csv').onclick = () => sensorCsv(k, o);
+  a('del').onclick = () => loescheSensor(k, o);
+  const live = el.querySelector('.pegel-live');
+  if (live) fetch('https://www.pegelonline.wsv.de/webservices/rest-api/v2/stations/POTSDAM/W/currentmeasurement.json')
+    .then(r => r.json()).then(j => { live.innerHTML = `Aktuell laut PEGELONLINE (live): <b>${Math.round(j.value)} cm</b> (${new Date(j.timestamp).toLocaleString('de-DE')}).`; }).catch(() => {});
+  baueSensorChart(k, o, el.querySelector('canvas'));
+}
 function serien(k, o) {
-  const keys = SENSOR_ANZEIGE[k.sensorTyp].slice(0, 2), mit = keys.map(() => []), ohne = keys.map(() => []);
+  const keys = SENSOR_ANZEIGE[k.sensorTyp].slice(0, 2), mit = keys.map(() => []), ohne = keys.map(() => []), echt = []; let manip = false;
   for (let m = 0; m < SIM_MIN; m += 5) {
     const a = messung(k, o, m, simR), b = messung(k, o, m, simRB);
     keys.forEach((key, i) => { mit[i].push({ x: m, y: a.status === 'off' ? null : a.x[key] }); ohne[i].push({ x: m, y: b.x[key] }); });
+    if (a.manip) { manip = true; const t = messungRoh(k, o, m, simR); echt.push({ x: m, y: t.status === 'off' ? null : t.x[keys[0]] }); } else echt.push({ x: m, y: null });
   }
-  return { keys, mit, ohne };
+  return { keys, mit, ohne, echt: manip ? echt : null };
 }
 const zeitLinie = { id: 'zeitLinie', afterDatasetsDraw(c) {
   const x = c.scales.x.getPixelForValue(Math.floor(simZeit)), { top, bottom } = c.chartArea, g = c.ctx;
-  g.save(); g.strokeStyle = '#f7a14b'; g.lineWidth = 2; g.beginPath(); g.moveTo(x, top); g.lineTo(x, bottom); g.stroke(); g.restore();
+  g.save(); g.strokeStyle = '#f59e0b'; g.lineWidth = 2; g.beginPath(); g.moveTo(x, top); g.lineTo(x, bottom); g.stroke(); g.restore();
 } };
-function baueSensorChart(k, o) {
-  if (sensorChart) { sensorChart.destroy(); sensorChart = null; }
-  const cv = document.getElementById('sChart');
+function baueSensorChart(k, o, cv) {
   if (!simR || !simRB || !cv) return;
   if (typeof Chart === 'undefined') { cv.parentElement.innerHTML = '<div class="r-leer">Diagramm-Bibliothek konnte nicht geladen werden.</div>'; return; }
-  const { keys, mit, ohne } = serien(k, o), farben = ['#f062b5', '#7fe6c2'];
+  const { keys, mit, ohne, echt } = serien(k, o), farben = ['#c084fc', '#2dd4bf'];
   const ds = [];
   keys.forEach((key, i) => {
     ds.push({ label: `${SENSOR_METRIK[key].label} (${SENSOR_METRIK[key].einheit})`, data: mit[i], borderColor: farben[i], backgroundColor: farben[i], yAxisID: i ? 'y1' : 'y', borderWidth: 2, pointRadius: 0, tension: .25, spanGaps: false });
     ds.push({ label: `${SENSOR_METRIK[key].label}: Normalbetrieb`, data: ohne[i], borderColor: farben[i] + '88', borderDash: [5, 4], yAxisID: i ? 'y1' : 'y', borderWidth: 1.5, pointRadius: 0, tension: .25 });
   });
-  const raster = 'rgba(255,255,255,.08)', schrift = '#b8a4d6';
-  sensorChart = new Chart(cv, { type: 'line', data: { datasets: ds }, plugins: [zeitLinie], options: {
+  if (echt) ds.push({ label: `${SENSOR_METRIK[keys[0]].label}: tatsächlicher Zustand`, data: echt, borderColor: '#ffffff', backgroundColor: '#ffffff', borderDash: [2, 3], yAxisID: 'y', borderWidth: 2, pointRadius: 0, tension: .25, spanGaps: false });
+  const raster = 'rgba(255,255,255,.08)', schrift = '#94a3b8';
+  const ch = new Chart(cv, { type: 'line', data: { datasets: ds }, plugins: [zeitLinie], options: {
     animation: false, responsive: true, maintainAspectRatio: false, parsing: true, interaction: { mode: 'index', intersect: false },
     plugins: { legend: { labels: { color: schrift, boxWidth: 14, font: { size: 10 }, filter: it => !it.text.includes('Normalbetrieb') } },
       tooltip: { callbacks: { title: it => zeitTxt(it[0].parsed.x), label: it => `${it.dataset.label}: ${it.parsed.y == null ? '–' : (Math.round(it.parsed.y * 10) / 10).toLocaleString('de-DE')}` } } },
     scales: { x: { type: 'linear', min: 0, max: 1440, ticks: { stepSize: 180, color: schrift, callback: v => zeitTxt(Math.min(1439, v)).slice(0, 2) + ' h' }, grid: { color: raster } },
       y: { beginAtZero: true, ticks: { color: farben[0] }, grid: { color: raster } },
       y1: { display: keys.length > 1, position: 'right', beginAtZero: true, ticks: { color: farben[1] }, grid: { drawOnChartArea: false } } } } });
-  sensorChart.canvas.onclick = ev => { const x = sensorChart.scales.x.getValueForPixel(ev.offsetX); if (x >= 0 && x < SIM_MIN) { stopSim(); zeigeZeit(x, true); } };
+  ch.canvas.onclick = ev => { const x = ch.scales.x.getValueForPixel(ev.offsetX); if (x >= 0 && x < SIM_MIN) { stopSim(); zeigeZeit(x, true); } };
+  sensorCharts.set(o.key, ch);
 }
 function aktualisiereSensorPanel(m) {
-  const s = findeSensor(); if (!s || !simR) return;
-  const { k, o } = s, r = messung(k, o, m, simR), b = messung(k, o, m, simRB);
-  const st = document.getElementById('sStatus'), w = document.getElementById('sWerte'); if (!st || !w) return;
-  st.innerHTML = `<span class="punkt" style="background:${STATUS[r.status].farbe}"></span><b>${zeitTxt(m)}</b> · ${STATUS[r.status].text}${r.grund ? ' · ' + esc(r.grund) : ''}`;
-  w.innerHTML = SENSOR_ANZEIGE[k.sensorTyp].map(key => `<div class="s-wert"><small>${SENSOR_METRIK[key].label}</small><b>${r.status === 'off' ? '–' : fmtWert(key, r.x[key])}</b><span>${SENSOR_METRIK[key].einheit}</span><em>normal: ${fmtWert(key, b.x[key])}</em></div>`).join('');
-  if (sensorChart) sensorChart.draw();
+  if (!simR || !simRB) return;
+  const inh = document.getElementById('rInhalt'), idx = new Map(alleSensoren().map(s => [s.o.key, s]));
+  inh.querySelectorAll('.s-zeile').forEach(z => {
+    const s = idx.get(z.dataset.key), w = z.querySelector('.s-wertchen'); if (!s || !w) return;
+    const r = messung(s.k, s.o, m, simR), h = SENSOR_ANZEIGE[s.k.sensorTyp][0];
+    w.innerHTML = `<i style="background:${STATUS[r.status].farbe}"></i>${r.status === 'off' ? 'offline' : fmtWert(h, r.x[h]) + ' ' + SENSOR_METRIK[h].einheit}`;
+  });
+  inh.querySelectorAll('.s-karte').forEach(el => {
+    const s = idx.get(el.dataset.key); if (!s) return;
+    const { k, o } = s, r = messung(k, o, m, simR), b = messung(k, o, m, simRB), keys = SENSOR_ANZEIGE[k.sensorTyp];
+    el.querySelector('[data-x=status]').innerHTML = `<span class="punkt" style="background:${STATUS[r.status].farbe}"></span><b>${zeitTxt(m)}</b> · ${STATUS[r.status].text}${r.grund ? ' · ' + esc(r.grund) : ''}`;
+    const mp = el.querySelector('[data-x=manip]');
+    if (r.manip) {
+      const t = messungRoh(k, o, m, simR), h = keys[0];
+      mp.hidden = false;
+      mp.innerHTML = `⚠ <b>Simulation:</b> ${idxVon(r.manip.ev.e)} „${esc(r.manip.ev.e.name)}“ manipuliert diesen Sensor (${esc(MANIP[r.manip.art])}). Tatsächlicher Zustand: <b>${t.status === 'off' ? '–' : fmtWert(h, t.x[h]) + ' ' + SENSOR_METRIK[h].einheit}</b>, ${STATUS[t.status].text}.`;
+    } else mp.hidden = true;
+    el.querySelector('[data-x=werte]').innerHTML = keys.map(key => `<div class="s-wert"><small>${SENSOR_METRIK[key].label}</small><b>${r.status === 'off' ? '–' : fmtWert(key, r.x[key])}</b><span>${SENSOR_METRIK[key].einheit}</span><em>normal: ${fmtWert(key, b.x[key])}</em></div>`).join('');
+    const ch = sensorCharts.get(o.key); if (ch) ch.draw();
+  });
 }
 function sensorCsv(k, o) {
   const keys = SENSOR_ANZEIGE[k.sensorTyp];
-  const zeilen = ['Uhrzeit;Status;' + keys.map(key => `${SENSOR_METRIK[key].label} [${SENSOR_METRIK[key].einheit}]`).join(';') + ';' + keys.map(key => `${SENSOR_METRIK[key].label} normal [${SENSOR_METRIK[key].einheit}]`).join(';')];
+  const zeilen = ['Uhrzeit;Status;' + keys.map(key => `${SENSOR_METRIK[key].label} [${SENSOR_METRIK[key].einheit}]`).join(';') + ';' + keys.map(key => `${SENSOR_METRIK[key].label} normal [${SENSOR_METRIK[key].einheit}]`).join(';') + ';manipuliert'];
   for (let m = 0; m < SIM_MIN; m++) {
     const a = messung(k, o, m, simR), b = messung(k, o, m, simRB);
-    zeilen.push([zeitTxt(m), STATUS[a.status].text, ...keys.map(key => a.status === 'off' ? '' : fmtWert(key, a.x[key]).replace(/\./g, '')), ...keys.map(key => fmtWert(key, b.x[key]).replace(/\./g, ''))].join(';'));
+    zeilen.push([zeitTxt(m), STATUS[a.status].text, ...keys.map(key => a.status === 'off' ? '' : fmtWert(key, a.x[key]).replace(/\./g, '')), ...keys.map(key => fmtWert(key, b.x[key]).replace(/\./g, '')), a.manip ? 'ja' : ''].join(';'));
   }
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + zeilen.join('\n')], { type: 'text/csv' }));
   a.download = `sensor_${o.name.replace(/[^\wäöüß-]+/gi, '_')}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
+function aufleuchten(el) {
+  if (typeof el === 'string') el = document.querySelector(el);
+  if (!el) return;
+  el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  el.classList.remove('blink'); void el.offsetWidth; el.classList.add('blink');
+  setTimeout(() => el.classList.remove('blink'), 1700);
+}
 
-/* ---------- Ereignis-Situation: Abschnitt „Simulation“ ---------- */
+/* ---------- Ereignis-Details: Abschnitt „Simulation“ ---------- */
+function spurKurz(s) {
+  const g = Number(s.gesperrt) || 1, ri = s.richtung === 'beide' ? '' : ', eine Richtung';
+  if (!s.spuren) return `${g} Fahrstreifen gesperrt${ri}`;
+  return g >= s.spuren ? `Vollsperrung${ri}` : `${g} von ${s.spuren} Fahrstreifen gesperrt${ri}`;
+}
+const linieKurz = id => !KAT[id] ? id : id === 'rb' ? 'RB' : id === 'bus' ? 'Bus' : id === 'faehre' ? 'Fähre' : KAT[id].name;
+function hybridKurz(s) {
+  const t = [];
+  if ((s.linien || []).length) t.push('Ausfall ' + s.linien.map(linieKurz).join(', '));
+  if ((s.sensoren || []).length) t.push(`${s.sensoren.length} Sensor${s.sensoren.length > 1 ? 'en' : ''} manipuliert`);
+  if (s.ampel) t.push('Ampelausfall');
+  return t.join(' · ') || 'noch keine Ziele gewählt';
+}
+/* Fahrstreifen der simulierten Straße unter einer Markierung (je Richtung) */
+function spurenAnMarkierung(mk) {
+  if (!mk) return null;
+  if (!simNetz || simNetzUngueltig) { clearTimeout(simTimer); simBerechnen(); }
+  if (!simNetz) return null;
+  const radius = mk.typ === 'punkt' ? 100 : 35; let best = null;
+  simNetz.strecken.forEach(st => st.zellen.forEach(z => { if (abstZuMarkierung(z.mitte, mk) <= radius && (!best || z.spuren < best.spuren)) best = { spuren: z.spuren, st }; }));
+  return best;
+}
+function pruefeSpuren(e, melden = true) {
+  const s = e.sim, b = spurenAnMarkierung(e.markierung);
+  if (!b) {
+    s.spuren = null; s.strecke = null;
+    if (melden && e.markierung) meldung('Die Markierung liegt nicht auf einer simulierten Strecke (B1, L40, A115, Großbeeren- oder Breitscheidstraße). Die Spursperrung wird angezeigt, wirkt aber nicht auf die Simulation.', true);
+    return null;
+  }
+  s.spuren = b.spuren; s.strecke = b.st.id;
+  const g = Number(s.gesperrt) || 1, name = b.st.cfg.name.split(' (')[0];
+  if (g > b.spuren) { s.gesperrt = b.spuren; meldung(`${name} hat hier nur ${b.spuren} Fahrstreifen je Richtung. Gesperrte Fahrstreifen von ${g} auf ${b.spuren} angepasst: Vollsperrung.`, true); }
+  else if (melden && g === b.spuren) meldung(`${name}: alle ${b.spuren} Fahrstreifen je Richtung gesperrt → Vollsperrung.`);
+  else if (melden) meldung(`${name}: ${g} von ${b.spuren} Fahrstreifen je Richtung gesperrt, ${b.spuren - g} bleibt frei.`);
+  return b;
+}
+function hybridHtml(s) {
+  const linien = KATEGORIEN.filter(k => k.oepnv), sens = alleSensoren();
+  return `<div class="r-feld">Ausgefallene ÖPNV-Linien<div class="hy-liste">${linien.map(k => `<label><input type="checkbox" data-hy="linien" value="${k.id}"${(s.linien || []).includes(k.id) ? ' checked' : ''}><span class="hy-farbe" style="background:${k.farbe}"></span>${esc(k.name)}</label>`).join('')}</div></div>
+    <div class="r-feld">Sensoren, die falsche Daten liefern<div class="hy-liste">${sens.length ? sens.map(({ k, o }) => `<label><input type="checkbox" data-hy="sensoren" value="${esc(o.key)}"${(s.sensoren || []).includes(o.key) ? ' checked' : ''}><span class="hy-farbe" style="background:${k.farbe}"></span>${esc(o.name)} <small>${esc(k.name)}</small></label>`).join('') : '<span class="optional">Noch keine Sensoren platziert (rechts unter Sensorik).</span>'}</div></div>
+    <label class="r-feld">Art der falschen Daten<select data-sim="manip">${Object.entries(MANIP).map(([w, t]) => `<option value="${w}"${s.manip === w ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></label>
+    <div class="r-reihe"><label class="r-feld">Vor Ort<span class="s-check"><input type="checkbox" data-sim="ampel"${s.ampel ? ' checked' : ''}> Ampel- und Sensorausfall</span></label>
+      <label class="r-feld">Umkreis der Markierung (m)<input type="number" min="100" max="5000" step="50" data-sim="radius" value="${s.radius}"></label></div>
+    <div class="s-info">Ausgefallene Linien: Fahrgastzählungen auf diesen Linien melden 0 (Alarm), die übrigen Linien werden voller (+35 % bei Bahnausfall) und der Kfz-Verkehr steigt (+6 %). In der Karte erscheinen die Linien rot gepunktet.
+      Manipulierte Sensoren melden falsche Werte, ihr Diagramm zeigt zusätzlich den tatsächlichen Zustand. Ampelausfall: Kapazität −45 % und keine Sensordaten im Umkreis der Kartenmarkierung.</div>`;
+}
 function simAbschnittHtml(e) {
-  const s = e.sim, t = s.typ, opt = Object.entries(SIM_TYPEN).map(([k, v]) => `<option value="${k}"${k === t ? ' selected' : ''}>${v.name}</option>`).join('');
+  const s = e.sim, t = s.typ, ende = Math.min(1440, s.start + s.dauer);
   let extra = '';
-  if (t === 'spursperrung') extra = `<div class="r-reihe"><label class="r-feld">Gesperrte Fahrstreifen<select data-sim="gesperrt"><option value="1"${s.gesperrt == 1 ? ' selected' : ''}>1</option><option value="2"${s.gesperrt == 2 ? ' selected' : ''}>2</option></select></label>
-      <label class="r-feld">Richtung<select data-sim="richtung"><option value="beide"${s.richtung === 'beide' ? ' selected' : ''}>beide</option><option value="0"${s.richtung === '0' || s.richtung === 0 ? ' selected' : ''}>Ri. Zentrum / Ri. 1</option><option value="1"${s.richtung === '1' || s.richtung === 1 ? ' selected' : ''}>stadtauswärts / Ri. 2</option></select></label></div>
-      <div class="s-info">Wirkt auf Simulationsstrecken bis 35 m neben der Streckenmarkierung (bei einem Punkt: 100 m Baustellenlänge). Ist nur ein Fahrstreifen vorhanden, gilt Wechselverkehr mit Baustellenampel. Tempo 30 im Baustellenbereich.</div>`;
+  if (t === 'spursperrung') {
+    const cfg = s.strecke && SIM_STRECKE[s.strecke], ri = cfg ? cfg.richtungen : ['Richtung 1', 'Richtung 2'], rv = String(s.richtung);
+    const info = !e.markierung ? 'Nach dem Setzen der Kartenmarkierung wird die Zahl der Fahrstreifen der Straße geprüft.'
+      : !cfg ? 'Die Markierung liegt nicht auf einer simulierten Strecke, die Sperrung wirkt deshalb nicht auf die Simulation.'
+      : `Straße: <b>${esc(cfg.name)}</b>, ${s.spuren} Fahrstreifen je Richtung. ${Number(s.gesperrt) >= s.spuren ? '<b>Vollsperrung</b>: keine Durchfahrt, Verkehr weicht aus oder staut sich.' : `${s.spuren - s.gesperrt} Fahrstreifen bleibt frei (Kapazität −${Math.round(100 - 90 * (s.spuren - s.gesperrt) / s.spuren)} %).`} Tempo 30 im Baustellenbereich.`;
+    extra = `<div class="r-reihe"><label class="r-feld">Gesperrte Fahrstreifen<select data-sim="gesperrt">${[1, 2, 3].map(n => `<option value="${n}"${Number(s.gesperrt) === n ? ' selected' : ''}>${n}${cfg && n >= cfg.spuren ? ' (Vollsperrung)' : ''}</option>`).join('')}</select></label>
+      <label class="r-feld">Richtung<select data-sim="richtung"><option value="beide"${rv === 'beide' ? ' selected' : ''}>beide</option><option value="0"${rv === '0' ? ' selected' : ''}>${esc(ri[0])}</option><option value="1"${rv === '1' ? ' selected' : ''}>${esc(ri[1])}</option></select></label></div>
+      <div class="s-info">${info}</div>`;
+  }
   if (t === 'starkregen') extra = `<div class="r-reihe"><label class="r-feld">Regen (mm/h, Spitze)<input type="number" min="5" max="150" data-sim="staerke" value="${s.staerke}"></label>
       <label class="r-feld">Zellradius (m)<input type="number" min="500" max="20000" step="250" data-sim="radius" value="${s.radius}"></label></div>
       <div class="s-info">Ohne Kartenmarkierung regnet es im ganzen Gebiet, mit Markierung um deren Mitte. Ab ca. 12 mm/h laufen Unterführungen voll; Kapazität und Geschwindigkeit sinken bei Regen.</div>`;
-  if (t === 'kabel') extra = `<div class="r-reihe"><label class="r-feld">Wirkradius (m)<input type="number" min="100" max="5000" step="50" data-sim="radius" value="${s.radius}"></label>
-      <label class="r-feld">&nbsp;<span class="s-check"><input type="checkbox" data-sim="bahn"${s.bahn ? ' checked' : ''}> Bahnstrecke betroffen</span></label></div>
-      <div class="s-info">Im Radius fallen Sensoren aus (keine Daten) und Ampeln (Kapazität −45 %). Bei betroffener Bahn: Zugausfall S-Bahn/RE/RB im Umkreis von 5 km, mehr Fahrgäste in Bus und Tram, +6 % Kfz-Verkehr.</div>`;
+  if (t === 'hybrid') extra = hybridHtml(s);
   if (t === 'berufsverkehr') extra = `<label class="r-feld">Zusätzlicher Verkehr (%)<input type="number" min="0" max="100" data-sim="staerke" value="${s.staerke}"></label>
-      <div class="s-info">Verstärkt die Nachfrage im Zeitraum auf allen Strecken, z. B. Ferienende, Messe oder Großveranstaltung. Die normalen Spitzenstunden sind bereits im Normalbetrieb enthalten.</div>`;
-  const brauchtMk = (t === 'spursperrung' || t === 'kabel') && !e.markierung;
-  return `<div class="r-abschnitt">Simulation</div>
-    <label class="r-feld">Ereignistyp<select data-sim="typ">${opt}</select></label>
+      <div class="s-info">Die normalen Spitzenstunden (Ganglinien der Kordonerhebung 2016) sind bereits im Normalbetrieb enthalten. Dieses Ereignis <b>verstärkt</b> sie: Im Zeitraum steigt die Nachfrage auf B1, L40, Großbeeren- und Breitscheidstraße um den Prozentwert, auf der A115 um die Hälfte, im ÖPNV um 80 % davon (Anlauf und Abklingen je 20 min). Beispiele: Ferienende, Messe, Großveranstaltung.</div>`;
+  const brauchtMk = (t === 'spursperrung' || (t === 'hybrid' && s.ampel)) && !e.markierung;
+  const typWahl = t === 'keiner' ? `<label class="r-feld">Als Simulationsereignis verwenden<select data-sim="typ"><option value="keiner" selected>– keine Wirkung (nur Markierung) –</option><option value="spursperrung">Spursperrung</option><option value="hybrid">Hybridangriff</option></select></label>` : '';
+  return `<div class="r-abschnitt">Simulation · ${esc(SIM_TYPEN[t].name)}</div>${typWahl}
     ${t !== 'keiner' ? `<label class="s-ausloesen"><input type="checkbox" data-sim="aktiv"${s.aktiv ? ' checked' : ''}> In der Simulation auslösen</label>
-    <div class="r-reihe"><label class="r-feld">Beginn<input type="time" data-sim="start" value="${zeitTxt(s.start)}"></label>
-      <label class="r-feld">Dauer (min)<input type="number" min="5" max="1440" step="5" data-sim="dauer" value="${s.dauer}"></label></div>
-    ${extra}${brauchtMk ? '<div class="s-warn">⚠ Für diesen Ereignistyp bitte eine Kartenmarkierung setzen, sonst wirkt er nicht.</div>' : ''}
+    <div class="r-reihe"><label class="r-feld">Startzeit<input type="time" data-sim="start" value="${zeitTxt(s.start)}"></label>
+      <label class="r-feld">Endzeit<input type="time" data-sim="ende" value="${ende >= 1440 ? '23:59' : zeitTxt(ende)}"></label></div>
+    ${extra}${brauchtMk ? '<div class="s-warn">⚠ Bitte oben eine Kartenmarkierung setzen, sonst wirkt das Ereignis nicht.</div>' : ''}
     <div class="markierung-box"><button data-sim-a="springen">⏱ Zur Startzeit springen</button></div>` : ''}`;
 }
 function bindeSimAbschnitt(e, inh) {
   inh.querySelectorAll('[data-sim]').forEach(el => el.addEventListener('change', () => {
-    const f = el.dataset.sim; let v = el.type === 'checkbox' ? el.checked : el.value;
-    if (f === 'start') v = zeitWert(v); else if (['dauer', 'staerke', 'radius', 'gesperrt'].includes(f)) v = Number(v) || 0;
-    let sim = Object.assign({}, e.sim, { [f]: v });
-    if (f === 'typ') sim = normSim(e, { typ: v, aktiv: e.sim.aktiv });
-    aendereEreignis(e, { sim }, { rechts: f === 'typ' || f === 'aktiv' });
+    const f = el.dataset.sim, v = el.type === 'checkbox' ? el.checked : el.value;
+    let sim = Object.assign({}, e.sim);
+    if (f === 'start') { const ende = sim.start + sim.dauer; sim.start = zeitWert(v); if (ende > sim.start) sim.dauer = ende - sim.start; sim.dauer = Math.max(5, Math.min(sim.dauer, 1440 - sim.start)); }
+    else if (f === 'ende') {
+      let z = zeitWert(v); if (z >= 1439) z = 1440;
+      if (z <= sim.start) { meldung('Die Endzeit muss nach der Startzeit liegen (simuliert wird ein Tag von 00:00 bis 24:00).', true); renderRechts(); return; }
+      sim.dauer = z - sim.start;
+    }
+    else if (f === 'typ') sim = normSim(e, { typ: v, aktiv: true });
+    else sim[f] = ['staerke', 'radius', 'gesperrt'].includes(f) ? Number(v) || 0 : v;
+    e.sim = sim;
+    if (sim.typ === 'spursperrung' && (f === 'gesperrt' || f === 'typ')) pruefeSpuren(e, true);
+    if (f === 'typ') sortiereEreignisse();
+    aendereEreignis(e, { sim: e.sim }, { rechts: ['typ', 'aktiv', 'gesperrt', 'ampel', 'start', 'ende'].includes(f) });
+  }));
+  inh.querySelectorAll('[data-hy]').forEach(el => el.addEventListener('change', () => {
+    const f = el.dataset.hy, werte = [...inh.querySelectorAll(`[data-hy="${f}"]:checked`)].map(x => x.value);
+    aendereEreignis(e, { sim: Object.assign({}, e.sim, { [f]: werte }) }, { rechts: false });
   }));
   const sp = inh.querySelector('[data-sim-a=springen]'); if (sp) sp.onclick = () => { stopSim(); zeigeZeit(e.sim.start, true); };
 }
 
 /* =====================================================================
-   EREIGNISSE (Tab „Ereignisse“)
+   EREIGNISSE (Tab „Simulation“, linke Leiste)
    Der Index (E1, E2 …) ergibt sich aus der Position in der Liste, deshalb
    wird nach dem Löschen automatisch neu durchnummeriert.
    markierung: { typ: 'punkt', pos } | { typ: 'linie', pts } | null
@@ -2304,11 +2607,14 @@ const EREIGNIS_KATEGORIEN = ['planbar', 'unplanbar', 'periodisch'];
 const AUFFAELLIGKEIT = ['unauffällig', 'auffällig'];
 const EREIGNIS_FARBE = { 'auffällig': '#e11d48', 'unauffällig': '#f59e0b' };
 const STANDARD_EREIGNISSE = [
-  { id: 'ev1', name: 'Spursperrung durch Baustelle', kat: 'planbar', auff: 'unauffällig' },
-  { id: 'ev2', name: 'Gewitter mit Starkregen', kat: 'unplanbar', auff: 'auffällig' },
-  { id: 'ev3', name: 'Anschläge auf Kabelschächte', kat: 'unplanbar', auff: 'auffällig' },
-  { id: 'ev4', name: 'Berufsverkehr', kat: 'periodisch', auff: 'unauffällig' }
+  { id: 'ev2', name: 'Gewitter mit Starkregen', kat: 'unplanbar', auff: 'auffällig', sim: { typ: 'starkregen' } },
+  { id: 'ev4', name: 'Berufsverkehr', kat: 'periodisch', auff: 'unauffällig', sim: { typ: 'berufsverkehr' } },
+  { id: 'ev1', name: 'Spursperrung durch Baustelle', kat: 'planbar', auff: 'unauffällig', sim: { typ: 'spursperrung' } },
+  { id: 'ev3', name: 'Hybridangriffe', kat: 'unplanbar', auff: 'auffällig', sim: { typ: 'hybrid', linien: ['s7', 're1', 'rb'], ampel: true } }
 ];
+/* Reihenfolge der Abschnitte: verfügbare Ereignisse, Spursperrungen, Hybridangriffe, sonstige */
+const EV_SEKTION = t => ({ starkregen: 0, berufsverkehr: 1, spursperrung: 2, hybrid: 3 })[t] ?? 4;
+const EINZEL_TITEL = { starkregen: 'Umweltereignis', berufsverkehr: 'Berufsverkehr' };
 const normEreignis = e => ({ id: e.id || ('ev' + Date.now() + Math.random().toString(36).slice(2, 6)), name: e.name || 'Ohne Name',
   kat: EREIGNIS_KATEGORIEN.includes(e.kat) ? e.kat : 'planbar', auff: AUFFAELLIGKEIT.includes(e.auff) ? e.auff : 'unauffällig',
   beschreibung: e.beschreibung || '', raum: e.raum || '', markierung: e.markierung || null, sichtbar: e.sichtbar !== false, sim: normSim(e, e.sim) });
@@ -2316,6 +2622,17 @@ const AUGE = aus => `<svg viewBox="0 0 24 24" width="15" height="15" fill="none"
 let ereignisse = lsLesen(SP_EREIGNISSE, null);
 ereignisse = (Array.isArray(ereignisse) ? ereignisse : STANDARD_EREIGNISSE).map(normEreignis);
 const speichereEreignisse = () => lsSchreiben(SP_EREIGNISSE, ereignisse);
+function sortiereEreignisse() { const pos = new Map(ereignisse.map((e, i) => [e, i])); ereignisse.sort((a, b) => EV_SEKTION(a.sim.typ) - EV_SEKTION(b.sim.typ) || pos.get(a) - pos.get(b)); }
+(function migriereEreignisse() {
+  ereignisse.forEach(e => { if (/anschl.*kabelsch/i.test(e.name)) e.name = 'Hybridangriffe'; });
+  // Umweltereignis und Berufsverkehr sind immer verfügbar (Schalter)
+  ['starkregen', 'berufsverkehr'].forEach(t => {
+    if (ereignisse.some(e => e.sim.typ === t)) return;
+    const vorlage = STANDARD_EREIGNISSE.find(x => x.sim.typ === t);
+    ereignisse.push(normEreignis(Object.assign({}, vorlage, { id: ereignisse.some(e => e.id === vorlage.id) ? undefined : vorlage.id })));
+  });
+  sortiereEreignisse(); speichereEreignisse();
+})();
 let aktivesEreignis = null, rTab = 'situation';
 const idxVon = e => 'E' + (ereignisse.indexOf(e) + 1);
 const findeEreignis = id => ereignisse.find(e => e.id === id);
@@ -2346,23 +2663,50 @@ function renderEreignisKarte() {
   });
 }
 
+function ereignisZusammenfassung(e) {
+  const s = e.sim, t = s.typ, z = `${zeitTxt(s.start)}–${s.start + s.dauer >= 1440 ? '24:00' : zeitTxt(s.start + s.dauer)}`;
+  if (t === 'starkregen') return [z, `${s.staerke} mm/h`, e.markierung ? `Zelle ${(s.radius / 1000).toLocaleString('de-DE')} km` : 'ganzes Gebiet'];
+  if (t === 'berufsverkehr') return [z, `+${s.staerke} % Verkehr`];
+  if (t === 'spursperrung') return [z, spurKurz(s)];
+  if (t === 'hybrid') return [z, hybridKurz(s)];
+  return [];
+}
+function ereignisElement(e) {
+  const t = e.sim.typ, einzel = !!EINZEL_TITEL[t], an = !!e.sim.aktiv && t !== 'keiner';
+  const warn = (t === 'spursperrung' || (t === 'hybrid' && e.sim.ampel)) && !e.markierung;
+  const d = document.createElement('div');
+  d.className = 'ereignis' + (aktivesEreignis === e.id ? ' aktiv' : '') + (e.sichtbar ? '' : ' versteckt') + (an ? ' an' : '');
+  d.dataset.id = e.id; if (SIM_TYPEN[t].farbe) d.style.setProperty('--typ', SIM_TYPEN[t].farbe);
+  d.innerHTML = `<span class="idx">${idxVon(e)}</span>
+    <span class="name">${einzel ? `${EINZEL_TITEL[t]}<small>${esc(e.name === EINZEL_TITEL[t] ? SIM_TYPEN[t].name : e.name)}</small>` : esc(e.name)}</span>
+    <span class="knoepfe-e">${!einzel || e.markierung ? `<button class="auge" title="${e.sichtbar ? 'Markierung in der Karte ausblenden' : 'Markierung in der Karte einblenden'}">${AUGE(!e.sichtbar)}</button>` : ''}${einzel ? '' : '<button class="loeschen" title="Ereignis löschen">🗑</button>'}${t !== 'keiner' ? `<label class="schalter" title="${an ? 'Ereignis abschalten' : 'In der Simulation auslösen'}"><input type="checkbox"${an ? ' checked' : ''} aria-label="In der Simulation auslösen"><span></span></label>` : ''}</span>
+    <div class="unter">${ereignisZusammenfassung(e).map((x, i) => `<span${i === 0 ? ' class="zeit"' : ''}>${i === 0 ? '⏱ ' : ''}${esc(x)}</span>`).join('')}
+      ${einzel ? '' : `<span class="kat">${esc(e.kat)}</span><select class="auff${e.auff === 'auffällig' ? ' ja' : ''}" title="Auffälligkeit">${AUFFAELLIGKEIT.map(a => `<option${a === e.auff ? ' selected' : ''}>${a}</option>`).join('')}</select>`}
+      ${e.markierung ? '<span class="marke" title="Hat eine Kartenmarkierung">📍</span>' : warn ? '<span class="warn-tag" title="Ohne Kartenmarkierung wirkt das Ereignis nicht">⚠ Markierung fehlt</span>' : ''}</div>`;
+  d.addEventListener('click', ev => { if (!ev.target.closest('select, button, label, input')) oeffneEreignis(e.id); });
+  const sel = d.querySelector('select'); if (sel) sel.addEventListener('change', ev => aendereEreignis(e, { auff: ev.target.value }));
+  const del = d.querySelector('.loeschen'); if (del) del.addEventListener('click', () => loescheEreignis(e));
+  const auge = d.querySelector('.auge'); if (auge) auge.addEventListener('click', () => aendereEreignis(e, { sichtbar: !e.sichtbar }, { rechts: false }));
+  const sch = d.querySelector('.schalter input');
+  if (sch) sch.addEventListener('change', () => {
+    aendereEreignis(e, { sim: Object.assign({}, e.sim, { aktiv: sch.checked }) });
+    if (sch.checked && warn) meldung(`${idxVon(e)} ist eingeschaltet, wirkt aber erst mit einer Kartenmarkierung (Details → Kartenmarkierung).`, true);
+    else meldung(`${idxVon(e)} ${einzel ? EINZEL_TITEL[t] : '„' + e.name + '“'} ${sch.checked ? 'ausgelöst' : 'abgeschaltet'}.`);
+  });
+  return d;
+}
 function renderEreignisListe() {
   const liste = document.getElementById('ereignisListe'); liste.innerHTML = '';
-  if (!ereignisse.length) liste.innerHTML = '<div class="leer-hinweis">Keine Ereignisse vorhanden.</div>';
-  ereignisse.forEach(e => {
-    const d = document.createElement('div'); d.className = 'ereignis' + (aktivesEreignis === e.id ? ' aktiv' : '') + (e.sichtbar ? '' : ' versteckt'); d.dataset.id = e.id;
-    d.innerHTML = `<span class="idx">${idxVon(e)}</span><span class="name">${esc(e.name)}</span>
-      <span class="knoepfe-e"><button class="auge" title="${e.sichtbar ? 'In der Karte ausblenden' : 'In der Karte einblenden'}">${AUGE(!e.sichtbar)}</button><button class="loeschen" title="Ereignis löschen">Löschen</button></span>
-      <div class="unter"><span class="kat">Kategorie: <b>${esc(e.kat)}</b></span>
-        <select class="auff${e.auff === 'auffällig' ? ' ja' : ''}" title="Auffälligkeit">${AUFFAELLIGKEIT.map(a => `<option${a === e.auff ? ' selected' : ''}>${a}</option>`).join('')}</select>
-        ${e.markierung ? `<span class="marke" title="Hat eine Kartenmarkierung">📍</span>` : ''}
-        ${e.sim.aktiv && e.sim.typ !== 'keiner' ? `<span class="sim-an" title="In der Simulation ausgelöst">⚡ ${zeitTxt(e.sim.start)}–${zeitTxt(Math.min(1439, e.sim.start + e.sim.dauer))}</span>` : ''}</div>`;
-    d.addEventListener('click', ev => { if (!ev.target.closest('select, button')) oeffneEreignis(e.id); });
-    d.querySelector('select').addEventListener('change', ev => aendereEreignis(e, { auff: ev.target.value }));
-    d.querySelector('.loeschen').addEventListener('click', () => loescheEreignis(e));
-    d.querySelector('.auge').addEventListener('click', () => aendereEreignis(e, { sichtbar: !e.sichtbar }, { rechts: false }));
-    liste.appendChild(d);
-  });
+  const abschnitt = (titel, typen, neu) => {
+    const h = document.createElement('div'); h.className = 'ev-titel'; h.textContent = titel; liste.appendChild(h);
+    ereignisse.filter(e => typen.includes(e.sim.typ)).forEach(e => liste.appendChild(ereignisElement(e)));
+    if (neu) { const b = document.createElement('button'); b.className = 'btn-gross'; b.dataset.neu = neu.id; b.textContent = neu.text; b.onclick = neu.aktion; liste.appendChild(b); }
+  };
+  abschnitt('Verfügbare Ereignisse:', ['starkregen', 'berufsverkehr']);
+  abschnitt('Spursperrungen', ['spursperrung'], { id: 'spur', text: '＋ Spursperrung hinzufügen', aktion: spursperrungDialog });
+  abschnitt('Hybridangriffe', ['hybrid'], { id: 'hybrid', text: '＋ Hybridangriff hinzufügen', aktion: hybridDialog });
+  if (ereignisse.some(e => e.sim.typ === 'keiner')) abschnitt('Sonstige Ereignisse', ['keiner']);
+  const s = document.createElement('button'); s.className = 'btn-link'; s.textContent = '＋ sonstiges Ereignis (nur Beschreibung und Markierung)'; s.onclick = neuesEreignisDialog; liste.appendChild(s);
 }
 function aendereEreignis(e, felder, { liste = true, rechts = true } = {}) {
   Object.assign(e, felder); speichereEreignisse();
@@ -2374,20 +2718,81 @@ function aendereEreignis(e, felder, { liste = true, rechts = true } = {}) {
 function loescheEreignis(e) {
   if (!confirm(`${idxVon(e)} „${e.name}“ wirklich löschen?`)) return;
   ereignisse = ereignisse.filter(x => x !== e); speichereEreignisse();
-  if (aktivesEreignis === e.id) { aktivesEreignis = null; if (rechtsModus === 'ereignis') { setzeRechts(false); document.body.classList.remove('rechts-verfuegbar'); } }
-  renderEreignisListe(); renderEreignisKarte(); if (aktivesEreignis && rechtsModus === 'ereignis') renderRechts(); simPlanen();
+  if (aktivesEreignis === e.id) { aktivesEreignis = null; if (rechtsModus === 'ereignis') { rechtsModus = 'sensor'; if (document.body.classList.contains('rechts-offen')) renderRechts(); } }
+  renderEreignisListe(); renderEreignisKarte(); if (document.body.classList.contains('rechts-offen')) renderRechts(); simPlanen();
   meldung(`„${e.name}“ gelöscht. Die übrigen Ereignisse wurden neu nummeriert.`);
 }
 function neuesEreignisDialog() {
   dialog({ titel: `Neues Ereignis (E${ereignisse.length + 1})`, felder: [
-    { name: 'name', label: 'Name *', pflicht: true, placeholder: 'z. B. Unfall auf der Humboldtbrücke' },
+    { name: 'name', label: 'Name *', pflicht: true, placeholder: 'z. B. Veranstaltung im Volkspark' },
     { name: 'kat', label: 'Kategorie', typ: 'radio', optionen: EREIGNIS_KATEGORIEN.map(k => ({ wert: k, text: k })), standard: 'planbar' },
     { name: 'auff', label: 'Auffälligkeit', typ: 'radio', optionen: AUFFAELLIGKEIT.map(a => ({ wert: a, text: a })), standard: 'unauffällig' }
   ], knoepfe: [
     { text: 'Abbrechen', klasse: 'sekundaer', abbruch: true },
     { text: 'Hinzufügen', klasse: 'primaer', submit: true, aktion: w => {
-        const e = normEreignis({ name: w.name, kat: w.kat, auff: w.auff }); ereignisse.push(e); speichereEreignisse();
+        const e = normEreignis({ name: w.name, kat: w.kat, auff: w.auff, sim: { typ: 'keiner' } }); ereignisse.push(e); sortiereEreignisse(); speichereEreignisse();
         renderEreignisListe(); oeffneEreignis(e.id); meldung(`${idxVon(e)} „${e.name}“ hinzugefügt.`);
+      } }
+  ] });
+}
+function leseZeitraum(w) {
+  const s = zeitWert(w.start); let z = zeitWert(w.ende); if (z >= 1439) z = 1440;
+  if (!w.start || !w.ende || z <= s) { meldung('Die Endzeit muss nach der Startzeit liegen (simuliert wird ein Tag von 00:00 bis 24:00).', true); return null; }
+  return { start: s, dauer: z - s };
+}
+function neuesSimEreignis(e) {
+  ereignisse.push(e); sortiereEreignisse(); speichereEreignisse();
+  renderEreignisListe(); renderEreignisKarte(); oeffneEreignis(e.id); simPlanen();
+}
+const katFeld = std => ({ name: 'kat', label: 'Kategorie', typ: 'radio', optionen: EREIGNIS_KATEGORIEN.map(k => ({ wert: k, text: k })), standard: std });
+function spursperrungDialog() {
+  dialog({ titel: 'Spursperrung hinzufügen', felder: [
+    { name: 'name', label: 'Name *', pflicht: true, standard: 'Spursperrung', placeholder: 'z. B. Baustelle Humboldtbrücke' },
+    katFeld('planbar'),
+    { name: 'beschreibung', label: 'Beschreibung', typ: 'textarea', placeholder: 'z. B. Fahrbahnsanierung, Unfallaufnahme …' },
+    { name: 'gesperrt', label: 'Intensität: gesperrte Fahrstreifen je Richtung', typ: 'radio', standard: '1', optionen: [{ wert: '1', text: '1 Fahrstreifen' }, { wert: '2', text: '2 Fahrstreifen' }, { wert: '3', text: '3 Fahrstreifen' }] },
+    { name: 'richtung', label: 'Betroffene Fahrtrichtung', typ: 'radio', standard: 'beide', optionen: [{ wert: 'beide', text: 'beide Richtungen' }, { wert: '0', text: 'eine Richtung (danach wählbar)' }] },
+    { name: 'start', label: 'Startzeit', typ: 'zeit', standard: '06:00' },
+    { name: 'ende', label: 'Endzeit', typ: 'zeit', standard: '16:00' },
+    { name: 'hinweis', label: '', typ: 'hinweis', text: 'Danach platzierst du die Sperrung auf der Karte: Linksklick = Punkt (ca. 100 m Baustelle), Rechtsklicks = Strecke, Linksklick bestätigt. Dabei wird die Zahl der Fahrstreifen der Straße geprüft. Sind alle gesperrt, gilt das Ereignis als Vollsperrung.' }
+  ], knoepfe: [
+    { text: 'Abbrechen', klasse: 'sekundaer', abbruch: true },
+    { text: '📍 Auf der Karte platzieren', klasse: 'primaer', submit: true, aktion: w => {
+        const zr = leseZeitraum(w); if (!zr) return false;
+        starteZeichnen({ modus: 'ereignis', farbe: SIM_TYPEN.spursperrung.farbe, titel: `${w.name}: Lage der Sperrung markieren`, fertig: g => {
+          const mk = Array.isArray(g) ? { typ: 'linie', pts: g } : g;
+          const e = normEreignis({ name: w.name, kat: w.kat, auff: 'unauffällig', beschreibung: w.beschreibung, markierung: mk,
+            sim: { typ: 'spursperrung', aktiv: true, start: zr.start, dauer: zr.dauer, gesperrt: Number(w.gesperrt) || 1, richtung: w.richtung } });
+          pruefeSpuren(e, true); neuesSimEreignis(e);
+        } });
+      } }
+  ] });
+}
+function hybridDialog() {
+  const sens = alleSensoren();
+  dialog({ titel: 'Hybridangriff hinzufügen', felder: [
+    { name: 'name', label: 'Name *', pflicht: true, standard: 'Hybridangriff', placeholder: 'z. B. Sabotage Bahnstrom und Verkehrsrechner' },
+    katFeld('unplanbar'),
+    { name: 'beschreibung', label: 'Beschreibung', typ: 'textarea', placeholder: 'Was wird angegriffen? Physisch, digital, Desinformation …' },
+    { name: 'start', label: 'Startzeit', typ: 'zeit', standard: '05:00' },
+    { name: 'ende', label: 'Endzeit', typ: 'zeit', standard: '13:00' },
+    { name: 'linien', label: 'Ausgefallene ÖPNV-Linien', typ: 'checks', optionen: KATEGORIEN.filter(k => k.oepnv).map(k => ({ wert: k.id, text: k.name })) },
+    sens.length ? { name: 'sensoren', label: 'Sensoren, die falsche Daten liefern', typ: 'checks', lang: true, optionen: sens.map(({ k, o }) => ({ wert: o.key, text: `${o.name} (${k.name})` })) }
+      : { name: 'sensHinweis', label: 'Sensoren, die falsche Daten liefern', typ: 'hinweis', text: 'Noch keine Sensoren platziert. Sensoren setzt du rechts unter „Sensorik“, danach kannst du sie in den Details des Hybridangriffs auswählen.' },
+    { name: 'manip', label: 'Art der falschen Daten', typ: 'radio', standard: 'einfrieren', optionen: Object.entries(MANIP).map(([wert, text]) => ({ wert, text })) },
+    { name: 'ampel', label: 'Infrastruktur vor Ort', typ: 'checkbox', text: 'Ampel- und Sensorausfall im Umkreis einer Kartenmarkierung (z. B. Kabelschacht, Stromversorgung)' }
+  ], knoepfe: [
+    { text: 'Abbrechen', klasse: 'sekundaer', abbruch: true },
+    { text: 'Hinzufügen', klasse: 'primaer', submit: true, aktion: w => {
+        const zr = leseZeitraum(w); if (!zr) return false;
+        if (!(w.linien || []).length && !(w.sensoren || []).length && !w.ampel) { meldung('Bitte mindestens eine Linie, einen Sensor oder den Ampel- und Sensorausfall wählen.', true); return false; }
+        const e = normEreignis({ name: w.name, kat: w.kat, auff: 'auffällig', beschreibung: w.beschreibung,
+          sim: { typ: 'hybrid', aktiv: true, start: zr.start, dauer: zr.dauer, linien: w.linien || [], sensoren: w.sensoren || [], manip: w.manip || 'einfrieren', ampel: !!w.ampel } });
+        neuesSimEreignis(e);
+        if (w.ampel) setTimeout(() => starteZeichnen({ modus: 'ereignis', farbe: SIM_TYPEN.hybrid.farbe, titel: `${e.name}: Ort des Infrastrukturausfalls markieren`, fertig: g => {
+          aendereEreignis(e, { markierung: Array.isArray(g) ? { typ: 'linie', pts: g } : g, sichtbar: true }); meldung('Ort des Ausfalls markiert.');
+        } }), 30);
+        else meldung(`${idxVon(e)} „${e.name}“ hinzugefügt und ausgelöst.`);
       } }
   ] });
 }
@@ -2402,10 +2807,16 @@ function oeffneEreignis(id) {
   renderEreignisListe(); renderRechts(); setzeRechts(true);
 }
 function renderRechts() {
+  const evAkt = findeEreignis(aktivesEreignis);
+  if (!evAkt) rechtsModus = 'sensor';
+  document.querySelectorAll('.r-ansicht [data-ansicht]').forEach(b => b.classList.toggle('aktiv', b.dataset.ansicht === rechtsModus));
+  const evBtn = document.querySelector('.r-ansicht [data-ansicht=ereignis]');
+  evBtn.disabled = !evAkt; evBtn.textContent = evAkt ? `Ereignis ${idxVon(evAkt)}` : 'Ereignis';
+  evBtn.title = evAkt ? evAkt.name : 'Links ein Ereignis anklicken';
   if (rechtsModus === 'sensor') return renderSensorRechts();
-  if (sensorChart) { sensorChart.destroy(); sensorChart = null; }
+  zerstoereCharts();
   document.getElementById('rechts').classList.remove('sensor-modus'); document.getElementById('rIdx').style.background = '';
-  const e = findeEreignis(aktivesEreignis); if (!e) return;
+  const e = evAkt;
   document.getElementById('rIdx').textContent = idxVon(e);
   document.getElementById('rTitel').textContent = e.name;
   document.querySelectorAll('.r-tabs button').forEach(b => b.classList.toggle('aktiv', b.dataset.rtab === rTab));
@@ -2435,11 +2846,13 @@ function renderRechts() {
   });
   inh.querySelectorAll('[data-m]').forEach(b => b.addEventListener('click', () => {
     const a = b.dataset.m;
-    if (a === 'entfernen') { aendereEreignis(e, { markierung: null }); meldung('Kartenmarkierung entfernt.'); }
+    if (a === 'entfernen') { if (e.sim.typ === 'spursperrung') { e.sim.spuren = null; e.sim.strecke = null; } aendereEreignis(e, { markierung: null }); meldung('Kartenmarkierung entfernt.'); }
     else if (a === 'zeigen') zeigeMarkierung(e);
     else starteZeichnen({ modus: 'ereignis', farbe: EREIGNIS_FARBE[e.auff], titel: `${idxVon(e)} ${e.name}`, fertig: g => {
         const mk = Array.isArray(g) ? { typ: 'linie', pts: g } : g;
-        aendereEreignis(e, { markierung: mk, sichtbar: true }); meldung(mk.typ === 'punkt' ? 'Punktmarkierung gesetzt.' : 'Streckenmarkierung gesetzt.');
+        if (e.sim.typ === 'spursperrung') { e.markierung = mk; if (!pruefeSpuren(e, true)) meldung('Markierung gesetzt.'); }
+        else meldung(mk.typ === 'punkt' ? 'Punktmarkierung gesetzt.' : 'Streckenmarkierung gesetzt.');
+        aendereEreignis(e, { markierung: mk, sichtbar: true });
       } });
   }));
 }
@@ -2450,8 +2863,11 @@ function zeigeMarkierung(e) {
 }
 document.querySelectorAll('.r-tabs button').forEach(b => b.addEventListener('click', () => { rTab = b.dataset.rtab; renderRechts(); }));
 document.getElementById('rZu').onclick = () => setzeRechts(false);
-document.getElementById('rGriff').onclick = () => { if (rechtsModus === 'sensor' ? findeSensor() : findeEreignis(aktivesEreignis)) { renderRechts(); setzeRechts(true); } };
-document.getElementById('btnEreignisNeu').onclick = neuesEreignisDialog;
+document.getElementById('rGriff').onclick = () => { renderRechts(); setzeRechts(true); };
+document.querySelectorAll('.r-ansicht [data-ansicht]').forEach(b => b.addEventListener('click', () => {
+  if (b.dataset.ansicht === 'ereignis' && !findeEreignis(aktivesEreignis)) return meldung('Erst links ein Ereignis anklicken.');
+  rechtsModus = b.dataset.ansicht; renderRechts();
+}));
 document.getElementById('btnEreignisseAlle').onclick = () => {
   const ziel = !ereignisse.every(e => e.sichtbar);
   ereignisse.forEach(e => { e.sichtbar = ziel; }); speichereEreignisse(); renderEreignisListe(); renderEreignisKarte();
@@ -2465,10 +2881,14 @@ document.getElementById('btnEreignisseAlle').onclick = () => {
 const istMobil = () => window.matchMedia('(max-width: 800px)').matches;
 function zeigeTab(tab) {
   tab = tab === 'ereignisse' ? 'ereignisse' : 'bestand';
+  const vorher = document.getElementById('seiteEreignisse').hidden ? 'bestand' : 'ereignisse';
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('aktiv', b.dataset.tab === tab));
   document.getElementById('seiteBestand').hidden = tab !== 'bestand';
   document.getElementById('seiteEreignisse').hidden = tab !== 'ereignisse';
   try { localStorage.setItem('pko_tab', tab); } catch (e) { /* egal */ }
+  // Simulation: rechts die Sensorik; Bestandsanalyse: rechte Leiste zu
+  if (tab === 'ereignisse') { document.body.classList.add('rechts-verfuegbar'); if (!istMobil() && (vorher !== tab || !document.body.classList.contains('rechts-offen'))) { renderRechts(); setzeRechts(true); } }
+  else if (vorher !== tab || document.body.classList.contains('rechts-offen')) { setzeRechts(false); document.body.classList.remove('rechts-verfuegbar'); }
 }
 document.querySelectorAll('#tabs button').forEach(b => b.addEventListener('click', () => {
   const warAktiv = b.classList.contains('aktiv');
@@ -2552,6 +2972,125 @@ document.getElementById('btnAlle').onclick = () => {
   };
   ctl.addTo(karte);
 })();
+
+/* =====================================================================
+   SUCHE (Kopfzeile)
+   Durchsucht Bereiche, Funktionen, Sensortypen, platzierte Sensoren, Ereignisse,
+   Simulationsstrecken, Legendenebenen und benannte Kartenobjekte.
+   Tastatur: „/“ fokussiert, ↑/↓ wählt, Enter öffnet, Esc schließt.
+   ===================================================================== */
+const SUCH_GRUPPEN = ['Bereich', 'Funktion', 'Sensor setzen', 'Sensor', 'Ereignis', 'Simulationsstrecke', 'Ebene', 'Verkehrsstrom', 'Kartenobjekt'];
+const suchFeld = document.getElementById('suchFeld'), suchBox = document.getElementById('suchErgebnis');
+let suchTreffer = [], suchAktiv = 0;
+function ebeneEinblenden(k) {
+  if (karte.hasLayer(k.layer)) return;
+  const st = document.getElementById('st_' + k.id), cb = st && st.closest('.zeile') && st.closest('.zeile').querySelector('input[type=checkbox]');
+  if (cb) { cb.checked = true; cb.dispatchEvent(new Event('change')); } else k.layer.addTo(karte);
+}
+function grenzenVon(objekte) {
+  const pts = objekte.flatMap(o => o.linien ? o.linien.flat() : o.pos ? [o.pos] : []);
+  return pts.length ? L.latLngBounds(pts) : null;
+}
+function suchIndex() {
+  const E = [], f = (gruppe, titel, sub, stichworte, aktion) => E.push({ gruppe, titel, sub: sub || '', s: `${titel} ${sub || ''} ${stichworte || ''}`.toLowerCase(), aktion });
+  const sim = () => zeigeTab('ereignisse');
+  f('Bereich', 'Sensorik', 'Simulation, rechte Leiste: Sensortypen, platzierte Sensoren, Messungen', 'sensor sensoren messung messungen messwerte messdaten diagramm detektion', () => { sim(); oeffneSensorik(); });
+  f('Bereich', 'Messungen ausgewählter Sensoren', 'Sensorik → Messungen', 'sensor messung messwerte diagramm verlauf chart', () => { sim(); oeffneSensorik(); aufleuchten(document.querySelector('.s-messungen')); });
+  f('Bereich', 'Ereignisse', 'Simulation, linke Leiste', 'ereignis simulation szenario störung auslösen', () => { sim(); setzeLinks(true); aufleuchten('#ereignisListe'); });
+  f('Bereich', 'Sensor-Meldungen', 'Protokoll der Statuswechsel aller Sensoren', 'alarm meldung meldungen warnung protokoll sensor', () => { sim(); setzeLinks(true); aufleuchten('#alarmListe'); });
+  f('Bereich', 'Zeitleiste', 'Uhrzeit der Simulation vordrehen oder abspielen', 'zeit uhr uhrzeit regler abspielen play simulation tag', () => aufleuchten('#zeitleiste'));
+  f('Bereich', 'Verkehrslage', 'Auslastung der simulierten Strecken in der Karte ein/aus', 'stau lage auslastung geschwindigkeit verkehr ampelfarben', () => aufleuchten('.z-check'));
+  f('Bereich', 'Legende & Ebenen', 'Bestandsanalyse', 'legende ebenen layer kategorien bestand', () => { zeigeTab('bestand'); setzeLinks(true); aufleuchten('#legendeInhalt'); });
+  f('Funktion', 'Street View', 'Männchen auf eine Straße ziehen oder anklicken', 'street view google männchen pegman foto ansicht', () => aufleuchten('.sv-maennchen'));
+  f('Funktion', 'Verkehrsstrom einzeichnen', 'Bestandsanalyse', 'strom pfeil quelle ziel durchgang', () => { zeigeTab('bestand'); setzeLinks(true); document.getElementById('btnStrom').click(); });
+  f('Funktion', 'Spursperrung hinzufügen', 'Simulation → Ereignisse', 'baustelle sperrung spur fahrstreifen vollsperrung ereignis', () => { sim(); spursperrungDialog(); });
+  f('Funktion', 'Hybridangriff hinzufügen', 'Simulation → Ereignisse', 'angriff sabotage kabel ausfall bahn linie manipulation cyber hybrid ereignis', () => { sim(); hybridDialog(); });
+  f('Funktion', 'Exportieren', 'Alles als GeoJSON speichern', 'export speichern sichern download geojson', () => document.getElementById('btnExport').click());
+  f('Funktion', 'Importieren', 'GeoJSON-Datei laden', 'import laden datei geojson', () => { zeigeTab('bestand'); setzeLinks(true); aufleuchten(document.getElementById('dateiImport').parentElement); });
+  f('Funktion', 'Alles neu laden', 'OSM-Daten erneut abrufen', 'osm neu laden aktualisieren', () => { zeigeTab('bestand'); setzeLinks(true); aufleuchten('#btnNeuLaden'); });
+  f('Funktion', 'Änderungen zurücksetzen', 'Vorgegebene Markierungen wiederherstellen', 'reset zurücksetzen wiederherstellen', () => { zeigeTab('bestand'); setzeLinks(true); aufleuchten('#btnReset'); });
+  sensorKats().forEach(k => f('Sensor setzen', k.name, SENSOR_INFO[k.sensorTyp], `sensor sensoren neu setzen ${k.sensorTyp} ${k.unter || ''}`, () => { sim(); oeffneSensorik(); neuerSensorDialog(k); }));
+  alleSensoren().forEach(({ k, o }) => f('Sensor', o.name, k.name, 'sensor sensoren messung', () => { sim(); oeffneSensor(k, o); karte.setView(o.pos, Math.max(karte.getZoom(), 16)); }));
+  ereignisse.forEach(e => f('Ereignis', `${idxVon(e)} ${EINZEL_TITEL[e.sim.typ] ? EINZEL_TITEL[e.sim.typ] + ': ' : ''}${e.name}`, `${e.kat} · ${SIM_TYPEN[e.sim.typ].name}${e.sim.aktiv ? ' · ausgelöst' : ''}`, `ereignis ${e.beschreibung} ${e.raum} ${e.sim.typ}`,
+    () => { sim(); setzeLinks(true); oeffneEreignis(e.id); if (e.markierung) zeigeMarkierung(e); }));
+  if (simNetz) simNetz.strecken.forEach(st => f('Simulationsstrecke', st.cfg.name, `${st.cfg.spuren} Fahrstreifen je Richtung · ${st.cfg.quelle}`, `strecke simulation auslastung dtv verkehr ${st.id}`,
+    () => { const b = L.latLngBounds(st.zellen.flatMap(z => z.pts)); karte.fitBounds(b.pad(0.1)); const cb = document.getElementById('zLage'); if (!cb.checked) { cb.checked = true; cb.dispatchEvent(new Event('change')); } }));
+  KATEGORIEN.filter(k => !k.sensorTyp).forEach(k => f('Ebene', k.name, `${k.gruppe}${k.unter ? ' · ' + k.unter : ''}`, `${k.gruppe} ebene legende`, () => {
+    zeigeTab('bestand'); setzeLinks(true); ebeneEinblenden(k);
+    const st = document.getElementById('st_' + k.id); if (st) aufleuchten(st.closest('.zeile'));
+    const b = grenzenVon(objekteVon(k)); if (b && b.isValid()) karte.fitBounds(b.pad(0.05), { maxZoom: 16 });
+  }));
+  stroeme.forEach(s => f('Verkehrsstrom', s.name || 'Verkehrsstrom', STROM_ARTEN[s.art] ? STROM_ARTEN[s.art].name : '', 'strom verkehrsstrom ' + (s.beschreibung || ''), () => {
+    if (STROM_LAYER[s.art] && !karte.hasLayer(STROM_LAYER[s.art])) STROM_LAYER[s.art].addTo(karte);
+    if ((s.anker || []).length) karte.fitBounds(L.latLngBounds(s.anker).pad(0.2));
+  }));
+  const gesehen = new Set();
+  KATEGORIEN.filter(k => !k.sensorTyp).forEach(k => objekteVon(k).forEach(o => {
+    const id = k.id + '|' + o.name; if (!o.name || gesehen.has(id)) return; gesehen.add(id);
+    f('Kartenobjekt', o.name, k.name, k.unter || '', () => {
+      ebeneEinblenden(k);
+      if (o.linien && o.linien.length) { const b = L.polyline(o.linien).getBounds(); karte.fitBounds(b.pad(0.1), { maxZoom: 17 }); zeigePopup(k, o, b.getCenter()); }
+      else if (o.pos) { karte.setView(o.pos, Math.max(karte.getZoom(), 16)); zeigePopup(k, o, L.latLng(o.pos)); }
+    });
+  }));
+  return E;
+}
+function sucheAus(q) {
+  const woerter = q.toLowerCase().trim().split(/\s+/).filter(Boolean);
+  if (!woerter.length) return [];
+  const treffer = suchIndex().filter(x => woerter.every(w => x.s.includes(w))).map(x => {
+    const t = x.titel.toLowerCase(); let p = 0;
+    woerter.forEach(w => { p += t.startsWith(w) ? 3 : t.includes(w) ? 2 : x.sub.toLowerCase().includes(w) ? 1 : 0; });
+    return Object.assign({ p }, x);
+  });
+  const proGruppe = {};
+  return treffer.sort((a, b) => SUCH_GRUPPEN.indexOf(a.gruppe) - SUCH_GRUPPEN.indexOf(b.gruppe) || b.p - a.p)
+    .filter(x => (proGruppe[x.gruppe] = (proGruppe[x.gruppe] || 0) + 1) <= (x.gruppe === 'Kartenobjekt' ? 5 : 8)).slice(0, 30);
+}
+function hervorheben(text, q) {
+  let h = esc(text);
+  q.toLowerCase().trim().split(/\s+/).filter(w => w.length > 1).forEach(w => { h = h.replace(new RegExp('(' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')(?![^<]*>)', 'gi'), '<mark>$1</mark>'); });
+  return h;
+}
+function zeigeSuche() {
+  const q = suchFeld.value;
+  suchTreffer = sucheAus(q); suchAktiv = 0;
+  if (!q.trim()) { suchBox.hidden = true; return; }
+  let gruppe = '', h = '';
+  suchTreffer.forEach((t, i) => {
+    if (t.gruppe !== gruppe) { gruppe = t.gruppe; h += `<div class="such-gruppe">${esc(gruppe)}</div>`; }
+    h += `<div class="such-treffer${i === 0 ? ' aktiv' : ''}" data-i="${i}"><b>${hervorheben(t.titel, q)}</b>${t.sub ? `<small>${hervorheben(t.sub, q)}</small>` : ''}</div>`;
+  });
+  suchBox.innerHTML = h || `<div class="such-leer">Nichts gefunden für „${esc(q)}“.</div>`;
+  suchBox.hidden = false;
+  suchBox.querySelectorAll('.such-treffer').forEach(el => {
+    el.addEventListener('mousedown', ev => { ev.preventDefault(); waehleTreffer(Number(el.dataset.i)); });
+    el.addEventListener('mousemove', () => markiereTreffer(Number(el.dataset.i)));
+  });
+}
+function markiereTreffer(i) {
+  suchAktiv = i;
+  suchBox.querySelectorAll('.such-treffer').forEach(el => el.classList.toggle('aktiv', Number(el.dataset.i) === i));
+  const el = suchBox.querySelector(`.such-treffer[data-i="${i}"]`); if (el) el.scrollIntoView({ block: 'nearest' });
+}
+function waehleTreffer(i) {
+  const t = suchTreffer[i]; if (!t) return;
+  suchBox.hidden = true; suchFeld.blur();
+  if (istMobil()) document.getElementById('legende').classList.remove('offen');
+  t.aktion();
+}
+suchFeld.addEventListener('input', zeigeSuche);
+suchFeld.addEventListener('focus', () => { if (suchFeld.value.trim()) zeigeSuche(); });
+suchFeld.addEventListener('blur', () => setTimeout(() => { suchBox.hidden = true; }, 120));
+suchFeld.addEventListener('keydown', ev => {
+  if (ev.key === 'ArrowDown') { ev.preventDefault(); if (suchTreffer.length) markiereTreffer((suchAktiv + 1) % suchTreffer.length); }
+  else if (ev.key === 'ArrowUp') { ev.preventDefault(); if (suchTreffer.length) markiereTreffer((suchAktiv - 1 + suchTreffer.length) % suchTreffer.length); }
+  else if (ev.key === 'Enter') { ev.preventDefault(); waehleTreffer(suchAktiv); }
+  else if (ev.key === 'Escape') { suchFeld.value = ''; suchBox.hidden = true; suchFeld.blur(); }
+});
+document.addEventListener('keydown', ev => {
+  if (ev.key === '/' && !ev.ctrlKey && !ev.metaKey && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName) && hg.style.display !== 'flex') { ev.preventDefault(); suchFeld.focus(); suchFeld.select(); }
+});
 
 /* ---------- Start ---------- */
 KATEGORIEN.forEach(renderKat);
