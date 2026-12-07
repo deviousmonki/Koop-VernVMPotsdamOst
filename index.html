@@ -142,6 +142,14 @@
   .knoten-highlight::before { content: ""; position: absolute; inset: -10px; border-radius: 50%; background: rgba(214,40,40,.35); animation: puls 1.8s ease-out infinite; z-index: -1; }
   @keyframes puls { 0% { transform: scale(.5); opacity: 1; } 100% { transform: scale(1.6); opacity: 0; } }
 
+  /* ---------- Street-View-Männchen ---------- */
+  .sv-maennchen { width: 34px; height: 40px; display: flex; align-items: center; justify-content: center; background: var(--bg-2); color: var(--orange);
+    border-radius: 12px; box-shadow: 0 4px 16px rgba(18,7,31,.35); cursor: grab; touch-action: none; user-select: none; transition: background .15s; }
+  .sv-maennchen:hover { background: var(--bg-3); }
+  .sv-maennchen.aktiv { background: var(--orange); color: #3a1170; }
+  .sv-geist { position: fixed; z-index: 3000; pointer-events: none; color: var(--orange); filter: drop-shadow(0 4px 6px rgba(0,0,0,.5)); transform: translate(-50%, -100%) rotate(-8deg); }
+  body.sv-ziehen, body.sv-ziehen * { cursor: grabbing !important; }
+
   /* ---------- Street-View-Fenster ---------- */
   #svPanel { position: absolute; right: calc(var(--rechts) + 12px); bottom: 34px; z-index: 1003; width: min(520px, calc(100vw - var(--links) - var(--rechts) - 90px)); height: min(400px, 55vh);
     background: var(--bg-2); border-radius: 16px; box-shadow: 0 14px 40px rgba(18,7,31,.55); display: none; flex-direction: column; overflow: hidden; border: 1px solid var(--linie); }
@@ -1254,7 +1262,7 @@ function vorschau() {
   z.pts.forEach((p, i) => L.circleMarker(p, { radius: z.modus === 'strom' ? 6 : 5, color: '#fff', weight: 2, fillColor: (z.modus === 'strom' || z.modus === 'ereignis') && i === 0 ? '#000' : z.farbe, fillOpacity: 1, interactive: false })
     .bindTooltip(z.modus === 'strom' ? (i === 0 ? 'Anker 1 (Anfang)' : `Anker ${i + 1}`) : '', { permanent: false }).addTo(z.vorschau));
 }
-function aufraeumen() { if (!zeichnung) return; karte.removeLayer(zeichnung.vorschau); zeichnung = null; leiste.style.display = 'none'; karte.doubleClickZoom.enable(); document.getElementById('karte').classList.remove('zeichnen'); }
+function aufraeumen() { if (!zeichnung) return; const svm = document.querySelector('.sv-maennchen'); if (svm) svm.classList.remove('aktiv'); karte.removeLayer(zeichnung.vorschau); zeichnung = null; leiste.style.display = 'none'; karte.doubleClickZoom.enable(); document.getElementById('karte').classList.remove('zeichnen'); }
 function abbrechen() { aufraeumen(); meldung('Zeichnen abgebrochen.'); }
 async function beendeZeichnen() {
   const z = zeichnung; if (!z || z.fertig_) return;
@@ -1728,6 +1736,57 @@ document.getElementById('btnAlle').onclick = () => {
   zeigeTab(tab); if (zu) document.body.classList.add('links-zu');
   renderEreignisListe(); renderEreignisKarte();
   setTimeout(() => karte.invalidateSize(), 50);
+})();
+
+/* =====================================================================
+   STREET-VIEW-MÄNNCHEN (wie bei Google Maps)
+   Ziehen und auf der Karte loslassen → Street View an dieser Stelle.
+   Einfacher Klick → Klickmodus: danach irgendwo in die Karte klicken.
+   ===================================================================== */
+(function svMaennchen() {
+  const FIGUR = `<svg width="20" height="30" viewBox="0 0 20 30" fill="currentColor"><circle cx="10" cy="5" r="4.2"/><path d="M5.2 10.5h9.6a2 2 0 0 1 2 2v7.3h-2.6V29h-3.3v-7.5H9.1V29H5.8v-9.2H3.2v-7.3a2 2 0 0 1 2-2z"/></svg>`;
+  const ctl = L.control({ position: 'topleft' });
+  ctl.onAdd = () => {
+    const el = L.DomUtil.create('div', 'sv-maennchen');
+    el.innerHTML = FIGUR; el.title = 'Street View: Männchen auf eine Straße ziehen oder klicken und dann in die Karte klicken';
+    L.DomEvent.disableClickPropagation(el);
+    let start = null, geist = null;
+    const ziel = ev => {
+      const r = karte.getContainer().getBoundingClientRect();
+      if (ev.clientX < r.left || ev.clientX > r.right || ev.clientY < r.top || ev.clientY > r.bottom) return null;
+      const ll = karte.containerPointToLatLng([ev.clientX - r.left, ev.clientY - r.top]);
+      return [r6(ll.lat), r6(ll.lng)];
+    };
+    const titel = p => `Street View · ${p[0].toFixed(5)}, ${p[1].toFixed(5)}`;
+    el.addEventListener('pointerdown', ev => {
+      ev.preventDefault(); start = [ev.clientX, ev.clientY]; el.setPointerCapture(ev.pointerId);
+    });
+    el.addEventListener('pointermove', ev => {
+      if (!start) return;
+      if (!geist && Math.hypot(ev.clientX - start[0], ev.clientY - start[1]) > 6) {
+        geist = document.createElement('div'); geist.className = 'sv-geist'; geist.innerHTML = FIGUR.replace('width="20" height="30"', 'width="28" height="42"');
+        document.body.appendChild(geist); document.body.classList.add('sv-ziehen');
+      }
+      if (geist) { geist.style.left = ev.clientX + 'px'; geist.style.top = (ev.clientY + 8) + 'px'; }
+    });
+    const ende = ev => {
+      if (!start) return;
+      const gezogen = !!geist; start = null;
+      if (geist) { geist.remove(); geist = null; document.body.classList.remove('sv-ziehen'); }
+      if (ev.type === 'pointercancel') return;
+      if (gezogen) { const p = ziel(ev); if (p) zeigeStreetView(p, titel(p)); return; }
+      // Klick: Klickmodus ein/aus
+      if (zeichnung && zeichnung.sv) { abbrechen(); el.classList.remove('aktiv'); return; }
+      el.classList.add('aktiv');
+      starteZeichnen({ modus: 'punkt', farbe: FARBE.quell, titel: 'Street View', fertig: p => { el.classList.remove('aktiv'); zeigeStreetView(p, titel(p)); } });
+      zeichnung.sv = true;
+      leiste.querySelector('span').innerHTML = '🧍 <b>Street View</b>: Klicke auf eine Straße in der Karte. (Tipp: Du kannst das Männchen auch direkt auf die Karte ziehen.)';
+      leiste.querySelector('[data-a=abbruch]').addEventListener('click', () => el.classList.remove('aktiv'));
+    };
+    el.addEventListener('pointerup', ende); el.addEventListener('pointercancel', ende);
+    return el;
+  };
+  ctl.addTo(karte);
 })();
 
 /* ---------- Start ---------- */
