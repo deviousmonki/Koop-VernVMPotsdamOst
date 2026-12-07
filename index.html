@@ -1,0 +1,1390 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Potsdam Korridor Ost</title>
+
+<!-- Leaflet (einzige Bibliothek). Geodaten kommen live aus OpenStreetMap (Overpass-API, ohne API-Key). -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<!-- Schriftart (Google Fonts) -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+
+<style>
+  /* =========================================================
+     DESIGN / FARBEN DER OBERFLÄCHE – hier anpassen
+     Palette: tiefes Violett → Magenta → Orange (modern, dunkel)
+     ========================================================= */
+  :root {
+    --bg-0: #12071f;            /* dunkelster Hintergrund        */
+    --bg-1: #1a0b2e;            /* Legende                       */
+    --bg-2: #24103f;            /* Karten, Dialoge, Popups       */
+    --bg-3: #321659;            /* Hover, Eingabefelder          */
+    --violett: #7c3aed;
+    --lila: #a62fc4;
+    --magenta: #d6339b;
+    --pink: #f062b5;
+    --orange: #f7a14b;
+    --text: #f5eeff;
+    --text-muted: #b8a4d6;
+    --linie: rgba(255,255,255,.10);
+    --ok: #7fe6c2;
+    --fehler: #ff6b81;
+    --verlauf: linear-gradient(100deg, #1f0a45 0%, #4c1689 35%, #a62a9e 70%, #e0587f 88%, #f7a14b 100%);
+    --akzent: linear-gradient(90deg, #8b5cf6, #d6339b);
+    --schrift: "Plus Jakarta Sans", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+    --titel-hoehe: 60px;
+    --legende-breite: 330px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; font-family: var(--schrift); color: var(--text); background: var(--bg-0); -webkit-font-smoothing: antialiased; }
+  button, input, textarea { font-family: inherit; }
+
+  /* ---------- Titelleiste ---------- */
+  #titelleiste { position: fixed; top: 0; left: 0; right: 0; height: var(--titel-hoehe); z-index: 1001; display: flex; align-items: center; gap: 14px; padding: 0 20px;
+    background: var(--verlauf); color: #fff; box-shadow: 0 6px 24px rgba(18,7,31,.55); }
+  #titelleiste::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(circle at 18% 120%, rgba(124,58,237,.45), transparent 45%), radial-gradient(circle at 80% -40%, rgba(247,161,75,.35), transparent 40%); }
+  #titelleiste > * { position: relative; z-index: 1; }
+  #titelleiste .titel { min-width: 0; flex: 1; }
+  #titelleiste h1 { font-size: 18px; font-weight: 800; letter-spacing: -.01em; margin: 0; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #titelleiste .untertitel { font-size: 10.5px; opacity: .8; text-transform: uppercase; letter-spacing: .14em; font-weight: 500; margin-top: 2px; }
+  #legendeToggle { display: none; background: transparent; color: #fff; border: 1.5px solid rgba(255,255,255,.8); border-radius: 999px; padding: 6px 12px; font-weight: 700; cursor: pointer; flex-shrink: 0; }
+  #btnStrom { flex-shrink: 0; background: #fff; color: #3a1170; border: 1.5px solid #fff; border-radius: 999px; padding: 8px 18px; font-weight: 700; font-size: 13px; cursor: pointer; transition: all .15s; }
+  #btnStrom:hover { background: transparent; color: #fff; }
+
+  /* ---------- Karte ---------- */
+  #karte { position: absolute; top: var(--titel-hoehe); left: var(--legende-breite); right: 0; bottom: 0; background: #ece6f4; font-family: var(--schrift); }
+  #karte.zeichnen, #karte.zeichnen .leaflet-interactive { cursor: crosshair !important; }
+  .leaflet-bar { border: 0 !important; box-shadow: 0 4px 16px rgba(18,7,31,.35) !important; border-radius: 12px !important; overflow: hidden; }
+  .leaflet-bar a { background: var(--bg-2) !important; color: var(--text) !important; border-bottom-color: var(--linie) !important; }
+  .leaflet-bar a:hover { background: var(--bg-3) !important; }
+  .leaflet-control-layers { background: var(--bg-2) !important; color: var(--text); border: 0 !important; border-radius: 12px !important; box-shadow: 0 4px 16px rgba(18,7,31,.35) !important; }
+  .leaflet-control-layers-toggle { filter: invert(1) hue-rotate(180deg); }
+  .leaflet-control-layers input { accent-color: var(--magenta); }
+  .leaflet-control-attribution { font-size: 11px; background: rgba(26,11,46,.8) !important; color: var(--text-muted); border-radius: 8px 0 0 0; }
+  .leaflet-control-attribution a { color: var(--pink); }
+  .leaflet-control-scale-line { background: rgba(26,11,46,.8); color: var(--text); border-color: var(--text-muted); }
+
+  /* ---------- Legende ---------- */
+  #legende { position: absolute; top: var(--titel-hoehe); left: 0; bottom: 0; width: var(--legende-breite); z-index: 1000; overflow-y: auto; padding: 16px 14px 28px;
+    background: radial-gradient(circle at 0% 100%, rgba(124,58,237,.22), transparent 45%), radial-gradient(circle at 100% 0%, rgba(214,51,155,.14), transparent 40%), var(--bg-1);
+    border-right: 1px solid var(--linie); scrollbar-width: thin; scrollbar-color: var(--bg-3) transparent; }
+  #legende h2 { font-size: 12px; margin: 2px 0 10px; text-transform: uppercase; letter-spacing: .16em; font-weight: 800;
+    background: linear-gradient(90deg, var(--pink), var(--orange)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .gruppe { background: rgba(255,255,255,.035); border: 1px solid var(--linie); border-radius: 14px; margin-bottom: 10px; padding: 8px 8px 8px; }
+  .gruppe-kopf { display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: 13px; color: #fff; padding: 2px 2px 6px; }
+  .gruppe-kopf > span { flex: 1; }
+  .btn-klein { font-size: 10.5px; font-weight: 600; color: var(--text); background: transparent; border: 1px solid rgba(255,255,255,.28); border-radius: 999px; padding: 2px 9px; cursor: pointer; transition: all .15s; }
+  .btn-klein:hover { background: #fff; color: var(--bg-1); }
+  .zeile { display: flex; align-items: center; gap: 4px; border-radius: 9px; padding-right: 2px; }
+  .zeile:hover { background: rgba(214,51,155,.13); }
+  .eintrag { flex: 1; display: flex; align-items: center; gap: 9px; font-size: 13px; padding: 4px 4px; cursor: pointer; min-width: 0; color: var(--text); }
+  .eintrag input { accent-color: var(--magenta); margin: 0; }
+  .eintrag .txt { min-width: 0; }
+  .eintrag small { color: var(--text-muted); }
+  .status { font-size: 10px; color: var(--text-muted); margin-left: 5px; white-space: nowrap; }
+  .status.ok { color: var(--ok); } .status.fehler { color: var(--fehler); cursor: pointer; text-decoration: underline dotted; }
+  .plus, .neu { width: 22px; height: 22px; flex-shrink: 0; border-radius: 50%; border: 1px solid rgba(255,255,255,.28); background: transparent; color: #fff; font-weight: 700; cursor: pointer; line-height: 1; padding: 0; font-size: 13px; transition: all .15s; }
+  .neu { font-size: 12px; color: var(--text-muted); border-color: transparent; }
+  .plus:hover { background: var(--akzent); border-color: transparent; }
+  .neu:hover { color: #fff; border-color: rgba(255,255,255,.28); }
+  .neu.dreht, .btn-klein.dreht { animation: dreh 1s linear infinite; }
+  @keyframes dreh { to { transform: rotate(360deg); } }
+  .symbol { width: 26px; height: 14px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; }
+  .symbol .linie { width: 26px; border-top-width: 4px; border-radius: 2px; }
+  .symbol .punkt { width: 12px; height: 12px; border-radius: 50%; border: 2px solid #fff; }
+  .symbol .flaeche { width: 18px; height: 12px; border-radius: 4px; opacity: .85; }
+  .werkzeuge { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 14px; }
+  .werkzeuge button, .werkzeuge label.btn { font-size: 11.5px; font-weight: 600; border: 1px solid rgba(255,255,255,.28); color: var(--text); background: transparent; border-radius: 999px; padding: 5px 11px; cursor: pointer; transition: all .15s; }
+  .werkzeuge button:hover, .werkzeuge label.btn:hover { background: #fff; color: var(--bg-1); }
+  .hinweis { font-size: 11px; color: var(--text-muted); line-height: 1.55; margin-top: 10px; }
+  .hinweis b { color: var(--text); }
+
+  /* ---------- Marker, Tooltips, Popups ---------- */
+  .marker-icon { display: flex; align-items: center; justify-content: center; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 2px 8px rgba(18,7,31,.5); color: #fff; font-size: 12px; font-weight: 800; }
+  .marker-bruecke { border-radius: 6px; }
+  .marker-eigen { outline: 2px dashed var(--magenta); outline-offset: 2px; }
+  .leaflet-tooltip.info-tt { background: rgba(36,16,63,.97); color: var(--text); border: 0; border-left: 4px solid var(--magenta); border-radius: 10px; box-shadow: 0 8px 24px rgba(18,7,31,.45);
+    padding: 9px 12px; max-width: 320px; white-space: normal; font-size: 12px; line-height: 1.5; }
+  .leaflet-tooltip.info-tt::before { display: none; }
+  .info-tt b.titel, .popup b.titel { display: block; font-size: 13.5px; font-weight: 700; color: #fff; margin-bottom: 3px; }
+  .info-tt .typ, .popup .typ { display: inline-block; font-size: 9.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; background: rgba(214,51,155,.22); color: #ffb8e0; border-radius: 999px; padding: 1px 7px; margin: 0 4px 5px 0; }
+  .info-tt .quelle, .popup .quelle { display: block; margin-top: 5px; font-size: 10px; color: var(--text-muted); }
+  .popup { font-size: 12px; line-height: 1.5; }
+  .popup-knoepfe { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .popup-knoepfe button { font-size: 11.5px; font-weight: 600; border: 1px solid rgba(255,255,255,.3); background: transparent; color: var(--text); border-radius: 999px; padding: 4px 11px; cursor: pointer; }
+  .popup-knoepfe button:hover { background: #fff; color: var(--bg-2); }
+  .popup-knoepfe button.gefahr { border-color: var(--fehler); color: var(--fehler); }
+  .popup-knoepfe button.gefahr:hover { background: var(--fehler); color: #fff; }
+  .leaflet-popup-content-wrapper { background: var(--bg-2); color: var(--text); border-radius: 14px; box-shadow: 0 10px 30px rgba(18,7,31,.5); border-top: 3px solid var(--magenta); }
+  .leaflet-popup-tip { background: var(--bg-2); }
+  .leaflet-container a.leaflet-popup-close-button { color: var(--text-muted); }
+  .knoten-highlight { position: relative; }
+  .knoten-highlight::before { content: ""; position: absolute; inset: -10px; border-radius: 50%; background: rgba(214,40,40,.35); animation: puls 1.8s ease-out infinite; z-index: -1; }
+  @keyframes puls { 0% { transform: scale(.5); opacity: 1; } 100% { transform: scale(1.6); opacity: 0; } }
+
+  /* ---------- Street-View-Fenster ---------- */
+  #svPanel { position: absolute; right: 12px; bottom: 34px; z-index: 1003; width: min(520px, calc(100vw - var(--legende-breite) - 90px)); height: min(400px, 55vh);
+    background: var(--bg-2); border-radius: 16px; box-shadow: 0 14px 40px rgba(18,7,31,.55); display: none; flex-direction: column; overflow: hidden; border: 1px solid var(--linie); }
+  #svPanel.offen { display: flex; }
+  .sv-kopf { display: flex; align-items: center; gap: 8px; background: var(--verlauf); color: #fff; padding: 8px 12px; font-size: 13px; font-weight: 600; }
+  .sv-kopf b { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 700; }
+  .sv-kopf button { background: transparent; border: 0; color: #fff; font-size: 20px; line-height: 1; cursor: pointer; padding: 0 4px; }
+  #svBild { flex: 1; position: relative; background: var(--bg-1); }
+  #svBild iframe, #svBild .gm { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  #svBild .leer { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; padding: 16px; font-size: 15px; color: var(--text-muted); font-weight: 700; }
+  #svFuss { font-size: 11px; color: var(--text-muted); padding: 7px 12px; border-top: 1px solid var(--linie); line-height: 1.5; }
+  #svFuss a { color: var(--pink); font-weight: 700; }
+  #svFuss code { color: var(--orange); }
+
+  /* ---------- Zeichenleiste, Dialog, Meldungen ---------- */
+  #zeichenleiste { position: absolute; top: calc(var(--titel-hoehe) + 12px); left: calc(var(--legende-breite) + 60px); right: 60px; z-index: 1002; display: none; background: var(--verlauf); color: #fff;
+    border-radius: 14px; padding: 9px 14px; font-size: 13px; box-shadow: 0 8px 24px rgba(18,7,31,.45); align-items: center; gap: 8px; flex-wrap: wrap; }
+  #zeichenleiste span { flex: 1; min-width: 200px; }
+  #zeichenleiste button { border: 1.5px solid #fff; border-radius: 999px; padding: 4px 13px; cursor: pointer; font-weight: 700; background: #fff; color: #3a1170; }
+  #zeichenleiste button.sek { background: transparent; color: #fff; }
+  #dialogHintergrund { position: fixed; inset: 0; background: rgba(12,4,22,.6); backdrop-filter: blur(3px); z-index: 2000; display: none; align-items: center; justify-content: center; padding: 16px; }
+  #dialog { background: var(--bg-2); color: var(--text); border-radius: 18px; width: min(480px, 100%); max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 50px rgba(0,0,0,.5); border: 1px solid var(--linie); }
+  #dialog h3 { margin: 0; padding: 14px 18px; background: var(--verlauf); color: #fff; font-size: 15px; font-weight: 800; border-radius: 18px 18px 0 0; }
+  #dialog form { padding: 14px 18px 18px; display: grid; gap: 12px; }
+  #dialog .feld { font-size: 11.5px; font-weight: 700; color: var(--text-muted); display: grid; gap: 5px; letter-spacing: .02em; }
+  #dialog input[type=text], #dialog input[type=number], #dialog textarea { font-size: 13px; padding: 8px 10px; border: 1px solid rgba(255,255,255,.14); border-radius: 10px; width: 100%; background: rgba(255,255,255,.05); color: var(--text); }
+  #dialog input:focus, #dialog textarea:focus { outline: 2px solid var(--magenta); outline-offset: 0; border-color: transparent; }
+  #dialog input::placeholder, #dialog textarea::placeholder { color: #8f7caf; }
+  #dialog input[type=color] { width: 60px; height: 34px; border: 1px solid rgba(255,255,255,.14); border-radius: 10px; padding: 3px; background: rgba(255,255,255,.05); }
+  #dialog input[type=range], #dialog input[type=radio], #dialog input[type=checkbox] { accent-color: var(--magenta); }
+  #dialog textarea { min-height: 64px; resize: vertical; }
+  #dialog .optionen { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 4px 10px; }
+  #dialog .optionen label, #dialog .einzel { display: flex; gap: 7px; align-items: center; font-weight: 500; color: var(--text); font-size: 13px; letter-spacing: 0; }
+  #dialog .knoepfe { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+  #dialog button { border-radius: 999px; padding: 7px 16px; font-weight: 700; cursor: pointer; font-size: 13px; }
+  #dialog button.primaer { background: var(--akzent); color: #fff; border: 0; }
+  #dialog button.primaer:disabled { opacity: .6; }
+  #dialog button.sekundaer { background: transparent; color: var(--text); border: 1px solid rgba(255,255,255,.3); }
+  #dialog button.sekundaer:hover { background: #fff; color: var(--bg-2); }
+  #meldungen { position: fixed; bottom: 16px; left: calc(var(--legende-breite) + 16px); z-index: 2100; display: grid; gap: 6px; max-width: min(400px, calc(100vw - 32px)); }
+  .meldung { background: rgba(36,16,63,.97); color: var(--text); padding: 9px 14px; border-radius: 12px; font-size: 12.5px; box-shadow: 0 8px 24px rgba(18,7,31,.45); border-left: 4px solid var(--violett); }
+  .meldung.fehler { border-left-color: var(--fehler); }
+
+  @media (max-width: 800px) {
+    :root { --titel-hoehe: 64px; }
+    #titelleiste { padding: 0 10px; gap: 8px; }
+    #titelleiste h1 { font-size: 13px; white-space: normal; }
+    #titelleiste .untertitel { display: none; }
+    #btnStrom { padding: 6px 10px; font-size: 12px; }
+    #legendeToggle { display: block; }
+    #karte { left: 0; }
+    #zeichenleiste { left: 12px; right: 12px; }
+    #meldungen { left: 16px; }
+    #svPanel { left: 8px; right: 8px; width: auto; bottom: 8px; height: 42vh; }
+    #legende { width: min(88vw, 340px); transform: translateX(-100%); transition: transform .25s ease; box-shadow: 8px 0 24px rgba(0,0,0,.4); }
+    #legende.offen { transform: translateX(0); }
+  }
+</style>
+
+</head>
+<body>
+
+<header id="titelleiste">
+  <button id="legendeToggle" aria-label="Legende ein-/ausblenden">☰</button>
+  <div class="titel">
+    <!-- TEXT: Titel -->
+    <h1>Kooperatives und vernetztes Verkehrsmanagement: Potsdam, Korridor Ost</h1>
+    <div class="untertitel">Verkehrsnachfrage · Netze · Knotenpunkte · Konfliktbereiche · Sensorstandorte · Verkehrsströme</div>
+  </div>
+  <button id="btnStrom" title="Neuen Verkehrsstrom einzeichnen">➜ Verkehrsstrom einzeichnen</button>
+</header>
+
+<aside id="legende">
+  <h2>Legende &amp; Ebenen</h2>
+  <div class="werkzeuge">
+    <button id="btnExport" title="Eigene Einträge, Verkehrsströme und Änderungen als GeoJSON speichern">⭳ Exportieren</button>
+    <label class="btn" title="Zuvor exportierte GeoJSON-Datei laden">⭱ Importieren<input type="file" id="dateiImport" accept=".geojson,.json" hidden></label>
+    <button id="btnNeuLaden" title="Alle OSM-Daten erneut abrufen. Einzelne Gruppen/Kategorien: ⟳ in der Legende">⟳ Alles neu laden</button>
+    <button id="btnReset" title="Bearbeitungen und Löschungen an vorgegebenen Markierungen rückgängig machen">↺ Änderungen zurücksetzen</button>
+  </div>
+  <div id="legendeInhalt"></div>
+  <!-- TEXT: Hinweis unter der Legende -->
+  <p class="hinweis">
+    <b>Klick</b> auf eine Markierung: Infofenster mit <b>Bearbeiten</b> und <b>Löschen</b>. Bei Punkten öffnet sich zusätzlich Street View.
+    <b>+</b> fügt einer Kategorie eigene Punkte oder Linien hinzu.<br><br>
+    Straßen, Radwege, ÖPNV-Linien, Brücken und Knoten werden live aus OpenStreetMap geladen.
+    <span class="status ok">OSM ✓</span> = exakte OSM-Geometrie, <span class="status">≈</span> = nicht gefunden, Ersatzkoordinate. Lädt etwas nicht, mit <b>⟳</b> nur diese Kategorie oder Gruppe neu laden.<br>
+    Alle Änderungen werden im Browser gespeichert. Sichern kannst du sie über „Exportieren“.
+    Einwohnerzahlen und Takte sind Arbeitsstand.
+  </p>
+</aside>
+
+<div id="karte"></div>
+<div id="zeichenleiste"></div>
+
+<section id="svPanel" aria-label="Street View">
+  <div class="sv-kopf"><span>👁 Street View</span><b id="svTitel"></b><button id="svZu" title="Schließen">×</button></div>
+  <div id="svBild"></div>
+  <div id="svFuss"></div>
+</section>
+
+<div id="dialogHintergrund"><div id="dialog"></div></div>
+<div id="meldungen"></div>
+
+<script>
+/* =====================================================================
+   1) GRUNDEINSTELLUNGEN
+   ===================================================================== */
+const START_AUSSCHNITT = [[52.372, 13.050], [52.440, 13.205]];   // Babelsberg, Sacrow, Vorstädte … Wannsee
+const BBOX     = { s: 52.330, w: 13.030, n: 52.462, e: 13.250 };   // Suchgebiet für OSM-Daten
+const RAD_BBOX = { s: 52.360, w: 13.040, n: 52.445, e: 13.215 };   // Suchgebiet für Radwege (kleiner, da sehr viele Daten)
+const CACHE_TAGE = 14;                                              // Zwischenspeicher der OSM-Daten im Browser
+
+/* ---------- GOOGLE STREET VIEW ----------
+   OHNE Key (leer lassen): Street View wird über den öffentlichen Google-Einbettungslink angezeigt
+   (Google wählt das nächstgelegene Bild selbst), darunter steht immer ein Link zu Google Maps.
+   MIT Key (Google Maps Platform, „Maps JavaScript API“ aktivieren): interaktive Ansicht, nur offizielle
+   Außenaufnahmen im Umkreis von SV_RADIUS m, Blickrichtung auf den Punkt, sonst „Kein Street View verfügbar“. */
+const GOOGLE_MAPS_API_KEY = '';
+const SV_RADIUS = 40;   // Suchradius in Metern
+
+const OVERPASS_SERVER = [
+  'https://overpass-api.de/api/interpreter',
+  'https://overpass.private.coffee/api/interpreter',
+  'https://overpass.kumi.systems/api/interpreter',
+  'https://maps.mail.ru/osm/tools/overpass/api/interpreter'
+];
+/* Routing zum Einrasten selbst gezeichneter Linien (OSM-basiert, ohne Key) */
+const ROUTING = { auto: 'https://routing.openstreetmap.de/routed-car/route/v1/driving/', rad: 'https://routing.openstreetmap.de/routed-bike/route/v1/driving/' };
+
+const OSM_ATTR = '© <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap-Mitwirkende</a>';
+const GRUNDKARTEN = [
+  { name: 'OSM Standard',     url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', opt: { maxZoom: 19 } },
+  { name: 'OSM Deutschland',  url: 'https://tile.openstreetmap.de/{z}/{x}/{y}.png', opt: { maxZoom: 18 } },
+  { name: 'OSM Humanitarian', url: 'https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png', opt: { maxZoom: 19, subdomains: 'abc' }, zusatz: ', Kacheln: HOT/OSM France' },
+  { name: 'OSM hell (CARTO)', url: 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', opt: { maxZoom: 20, subdomains: 'abcd' }, zusatz: ', © CARTO' }
+];
+
+/* =====================================================================
+   2) FARBEN DER KARTENOBJEKTE – hier anpassen
+   ===================================================================== */
+const FARBE = {
+  autobahn: '#1f5fbf', bundes: '#e69500', landes: '#e8c000', ausweich: '#e0611f',
+  radweg: '#0ca678', radstreifen: '#74b816', radroute: '#d6336c',
+  sbahn: '#7a5ea8', re: '#d6001c', rb: '#8a1c2b',
+  tram92: '#e2001a', tram93: '#f39200', tram94: '#009fe3', tram96: '#95c11f', tram99: '#a1006b',
+  bus: '#a3007d', faehre: '#0084c7',
+  bruecke: '#263238', knoten: '#3d3d3d', knotenHL: '#d62828',
+  freizeit: '#2e9e44', arbeit: '#1565c0', wohnen: '#f39c12', industrie: '#6d4c41', bildung: '#8e24aa',
+  konflikt: '#e03131', bevoelkerung: '#8b5cf6',
+  sensorSchleife: '#00838f', sensorRadar: '#0097a7', sensorVideo: '#006064', sensorBT: '#26a6b8', sensorFCD: '#5e35b1', sensorCrowd: '#ff6f00',
+  /* Standardfarben der Verkehrsströme (im Dialog änderbar) */
+  quell: '#e8590c', ziel: '#1c7ed6', binnen: '#7048e8'
+};
+
+/* =====================================================================
+   3) VERKEHRSSTRÖME – Auswahllisten (Texte anpassbar)
+   ===================================================================== */
+const STROM_ARTEN = {
+  quell:  { name: 'Quellverkehr',  info: 'Pfeile vom ersten zum letzten Ankerpunkt' },
+  ziel:   { name: 'Zielverkehr',   info: 'Pfeile vom letzten zum ersten Ankerpunkt' },
+  binnen: { name: 'Binnenverkehr', info: 'Pfeile in beide Richtungen' }
+};
+const VERKEHRSMITTEL = ['MIV (Pkw)', 'Wirtschaftsverkehr (Lkw/Lieferverkehr)', 'Bus', 'Straßenbahn', 'S-Bahn', 'Regionalbahn / RE',
+  'Fähre', 'Radverkehr', 'Fußverkehr', 'Sharing / On-Demand'];
+
+/* =====================================================================
+   4) DATEN / KATEGORIEN – hier anpassen und ergänzen
+   ---------------------------------------------------------------------
+   art 'linie': Geometrie über „osm“ (Overpass-Selektor) im Gebiet „bbox“.
+   art 'punkt': Punkte über „osm“-Selektor oder „kreuzung“ (zwei Straßennamen);
+                „ersatz“ = Koordinate, falls in OSM nichts gefunden wird.
+   Alle Objekte lassen sich in der Karte bearbeiten und löschen.
+   ===================================================================== */
+const KATEGORIEN = [
+  /* ---------- Straßennetz ---------- */
+  { id: 'a115', gruppe: 'Straßennetz', name: 'A115 (AVUS)', art: 'linie', strasse: true, farbe: FARBE.autobahn, staerke: 7,
+    osm: 'way["highway"~"^motorway(_link)?$"]["ref"~"(^|;) ?A ?115 ?(;|$)"]', bbox: { s: 52.335, w: 13.10, n: 52.437, e: 13.205 },
+    info: 'Bundesautobahn, AS Nikolassee bis Dreieck Nuthetal (Drewitz). Hauptachse Berlin ↔ Potsdam / Berliner Ring. Zuständig: Autobahn GmbH des Bundes.' },
+  { id: 'b1', gruppe: 'Straßennetz', name: 'B1 (Berliner Str. / Königstr.)', art: 'linie', strasse: true, farbe: FARBE.bundes, staerke: 6,
+    osm: 'way["highway"]["ref"~"(^|;) ?B ?1 ?(;|$)"]', bbox: { s: 52.385, w: 13.052, n: 52.437, e: 13.205 },
+    info: 'Bundesstraße vom Stadtzentrum über Berliner Straße, Glienicker Brücke und Königstraße bis Wannsee/Nikolassee. Tram 93 im Potsdamer Abschnitt.' },
+  { id: 'l40', gruppe: 'Straßennetz', name: 'L40 (Nuthestraße / Nuthe-Schnellstr.)', art: 'linie', strasse: true, farbe: FARBE.landes, staerke: 6,
+    osm: 'way["highway"]["ref"~"(^|;) ?L ?40 ?(;|$)"]', bbox: { s: 52.330, w: 13.060, n: 52.410, e: 13.250 },
+    info: 'Landesstraße: Humboldtbrücke – Nuthestraße – Drewitz – AS Potsdam-Babelsberg (A115) – Güterfelde/Stahnsdorf. Endet stadtseitig abrupt am Knoten Nuthestraße/Berliner Straße.' },
+  { id: 'grossbeeren', gruppe: 'Straßennetz', name: 'Großbeerenstraße (Ausweichroute)', art: 'linie', strasse: true, farbe: FARBE.ausweich, staerke: 4, gestrichelt: true,
+    osm: 'way["highway"]["name"="Großbeerenstraße"]', bbox: { s: 52.360, w: 13.070, n: 52.400, e: 13.170 },
+    info: 'Kleinere Ausweichstraße durch Babelsberg Richtung Medienstadt/Drewitz. Schleichverkehr bei Stau auf L40 und A115.' },
+  { id: 'breitscheid', gruppe: 'Straßennetz', name: 'Rudolf-Breitscheid-Str. (Ausweichroute)', art: 'linie', strasse: true, farbe: FARBE.ausweich, staerke: 4, gestrichelt: true,
+    osm: 'way["highway"]["name"="Rudolf-Breitscheid-Straße"]', bbox: { s: 52.385, w: 13.075, n: 52.400, e: 13.135 },
+    info: 'Kleinere Ausweichstraße Babelsberg – Griebnitzsee: Wohnstraße, beengter Straßenraum, Rad- und Schülerverkehr.' },
+
+  /* ---------- Radverkehr (OSM, jeder Abschnitt einzeln anklickbar) ---------- */
+  { id: 'radwege', gruppe: 'Radverkehr', name: 'Radwege & Geh-/Radwege', art: 'linie', rad: true, farbe: FARBE.radweg, staerke: 2.5, bbox: RAD_BBOX,
+    osm: '(way["highway"="cycleway"]({{bbox}});way["highway"~"^(path|footway|track|service|pedestrian)$"]["bicycle"="designated"]({{bbox}}););',
+    info: 'Eigenständige oder straßenbegleitende Radwege sowie gemeinsame Geh- und Radwege (OSM).' },
+  { id: 'radstreifen', gruppe: 'Radverkehr', name: 'Radfahr-/Schutzstreifen & Fahrradstraßen', art: 'linie', rad: true, farbe: FARBE.radstreifen, staerke: 2.5, gestrichelt: true, bbox: RAD_BBOX,
+    osm: '(way["highway"]["cycleway"~"^(lane|track|shared_lane|share_busway|opposite_lane|opposite_track)$"]({{bbox}});way["highway"]["cycleway:both"~"^(lane|track|shared_lane)$"]({{bbox}});way["highway"]["cycleway:left"~"^(lane|track|shared_lane)$"]({{bbox}});way["highway"]["cycleway:right"~"^(lane|track|shared_lane)$"]({{bbox}});way["highway"]["bicycle_road"="yes"]({{bbox}});way["highway"]["cyclestreet"="yes"]({{bbox}}););',
+    info: 'Radverkehrsanlagen auf der Fahrbahn bzw. an Straßen (Radfahrstreifen, Schutzstreifen, Busspur mit Radfreigabe, Fahrradstraßen).' },
+  { id: 'radrouten', gruppe: 'Radverkehr', name: 'Radfernwege & Radrouten', art: 'linie', radroute: true, farbe: FARBE.radroute, staerke: 4, gestrichelt: true, bbox: RAD_BBOX, aus: true,
+    osm: 'relation["type"="route"]["route"="bicycle"]', info: 'Ausgeschilderte Radrouten (z. B. Havelradweg, Radweg Berlin–Potsdam).' },
+
+  /* ---------- ÖPNV (Routenrelationen aus OSM) ---------- */
+  { id: 's7', gruppe: 'ÖPNV-Linien', name: 'S7', unter: 'S-Bahn', art: 'linie', oepnv: true, routeTyp: 'light_rail|train', farbe: FARBE.sbahn, staerke: 5,
+    osm: 'relation["type"="route"]["route"~"^(light_rail|train)$"]["ref"="S7"]', takt: '10 min (HVZ), sonst 10–20 min',
+    info: 'Potsdam Hbf – Babelsberg – Griebnitzsee – Wannsee – Berlin. Betreiber: S-Bahn Berlin GmbH.' },
+  { id: 're1', gruppe: 'ÖPNV-Linien', name: 'RE1', unter: 'Regionalexpress', art: 'linie', oepnv: true, routeTyp: 'train', farbe: FARBE.re, staerke: 4,
+    osm: 'relation["type"="route"]["route"="train"]["ref"="RE1"]', takt: 'ca. 20–30 min (prüfen)',
+    info: 'Brandenburg/Magdeburg – Potsdam Hbf – Wannsee – Berlin – Frankfurt (Oder).' },
+  { id: 'rb', gruppe: 'ÖPNV-Linien', name: 'RB21 / RB22 / RB23 / RB33', unter: 'Regionalbahn', art: 'linie', oepnv: true, routeTyp: 'train', farbe: FARBE.rb, staerke: 3,
+    osm: 'relation["type"="route"]["route"="train"]["ref"~"^RB ?(21|22|23|33)$"]', takt: 'i. d. R. 60 min (prüfen)',
+    info: 'Regionalbahnen im Korridor, u. a. Griebnitzsee, Medienstadt Babelsberg, Wannsee.' },
+  { id: 'tram92', gruppe: 'ÖPNV-Linien', name: 'Tram 92', unter: 'Straßenbahn', art: 'linie', oepnv: true, routeTyp: 'tram', farbe: FARBE.tram92, staerke: 3,
+    osm: 'relation["type"="route"]["route"="tram"]["ref"="92"]', takt: '10–20 min', info: 'Betreiber: ViP Verkehrsbetrieb Potsdam.' },
+  { id: 'tram93', gruppe: 'ÖPNV-Linien', name: 'Tram 93', unter: 'Straßenbahn', art: 'linie', oepnv: true, routeTyp: 'tram', farbe: FARBE.tram93, staerke: 3,
+    osm: 'relation["type"="route"]["route"="tram"]["ref"="93"]', takt: '10–20 min', info: 'Hauptbahnhof – Platz der Einheit – Berliner Straße – Glienicker Brücke. Betreiber: ViP.' },
+  { id: 'tram94', gruppe: 'ÖPNV-Linien', name: 'Tram 94', unter: 'Straßenbahn', art: 'linie', oepnv: true, routeTyp: 'tram', farbe: FARBE.tram94, staerke: 3,
+    osm: 'relation["type"="route"]["route"="tram"]["ref"="94"]', takt: '20 min', info: 'Innenstadt – Hauptbahnhof – Babelsberg. Betreiber: ViP.' },
+  { id: 'tram96', gruppe: 'ÖPNV-Linien', name: 'Tram 96', unter: 'Straßenbahn', art: 'linie', oepnv: true, routeTyp: 'tram', farbe: FARBE.tram96, staerke: 3,
+    osm: 'relation["type"="route"]["route"="tram"]["ref"="96"]', takt: '10–20 min', info: 'Hauptbahnhof – Stern – Drewitz – Kirchsteigfeld. Betreiber: ViP.' },
+  { id: 'tram99', gruppe: 'ÖPNV-Linien', name: 'Tram 99', unter: 'Straßenbahn', art: 'linie', oepnv: true, routeTyp: 'tram', farbe: FARBE.tram99, staerke: 3,
+    osm: 'relation["type"="route"]["route"="tram"]["ref"="99"]', takt: '20 min', info: 'Babelsberg – Innenstadt. Betreiber: ViP.' },
+  { id: 'bus', gruppe: 'ÖPNV-Linien', name: 'Buslinien (316, 603, 690, 694, 696, 620)', unter: 'Bus', art: 'linie', oepnv: true, routeTyp: 'bus', farbe: FARBE.bus, staerke: 3, gestrichelt: true,
+    osm: 'relation["type"="route"]["route"="bus"]["ref"~"^(316|603|690|694|696|620)$"]', takt: 'je Linie 10–60 min (prüfen)',
+    info: 'Städtische und regionale Buslinien (ViP, BVG, regiobus PM). Weitere Linien über „+“ → „Aus OSM laden“.' },
+  { id: 'faehre', gruppe: 'ÖPNV-Linien', name: 'Fähren', unter: 'Fähre', art: 'linie', oepnv: true, routeTyp: 'ferry', farbe: FARBE.faehre, staerke: 3, gestrichelt: true,
+    osm: '(relation["type"="route"]["route"="ferry"]({{bbox}});way["route"="ferry"]({{bbox}}););', takt: 'F10: 60 min; sonst saisonal (prüfen)',
+    info: 'Fährverbindungen im Untersuchungsgebiet (u. a. F10 Wannsee – Kladow).' },
+
+  /* ---------- Infrastruktur ---------- */
+  { id: 'bruecken', gruppe: 'Infrastruktur', name: 'Wichtige Brücken', art: 'punkt', stil: 'bruecke', farbe: FARBE.bruecke, symbol: '⌒',
+    punkte: [
+      { name: 'Glienicker Brücke', osm: bruecke('Glienicker Brücke'), ersatz: [52.4134, 13.0903], info: 'B1 über die Havel, Landesgrenze Potsdam/Berlin. Engpass für Kfz, Tram-Endpunkt, Rad- und Fußverkehr.' },
+      { name: 'Humboldtbrücke', osm: bruecke('Humboldtbrücke'), ersatz: [52.4005, 13.0742], info: 'L40 (Nuthestraße) über die Havel; Verbindung Babelsberg ↔ Berliner Vorstadt / Zentrum.' },
+      { name: 'Alsenbrücke', osm: bruecke('Alsenbrücke'), ersatz: [52.4258, 13.1628], info: 'Brücke in Berlin-Wannsee.' },
+      { name: 'Böckmannbrücke', osm: bruecke('Böckmannbrücke'), ersatz: [52.4170, 13.1570], info: 'Brücke in Berlin-Wannsee.' },
+      { name: 'Wannseebrücke', osm: bruecke('Wannseebrücke'), ersatz: [52.4208, 13.1720], info: 'Brücke am Wannsee (Zufahrt Bahnhof/Strandbad).' }
+    ] },
+  { id: 'knoten', gruppe: 'Infrastruktur', name: 'Knotenpunkte (rot = kritisch)', art: 'punkt', stil: 'knoten', farbe: FARBE.knotenHL, symbol: '✕',
+    punkte: [
+      { key: 'nuthe', name: 'Knoten Nuthestraße / Berliner Straße', highlight: true,
+        kreuzung: ['Nuthestraße|Humboldtbrücke', 'Berliner Straße'], ersatz: [52.4027, 13.0702],
+        info: '<b>Abruptes Ende der L40:</b> Die vierstreifige Nuthe-Schnellstraße endet hier auf der B1 (Berliner Straße). Verkehr aus A115/L40 muss sich in das städtische Netz einfädeln (Tram 93, Rad, Fuß, Schiffbauergasse) → Rückstau über die Humboldtbrücke.' },
+      { key: 'glienicke', name: 'Knoten Glienicker Brücke (Berliner Str. / Schwanenallee)', kreuzung: ['Berliner Straße', 'Schwanenallee'], ersatz: [52.4122, 13.0880],
+        info: 'Übergang Landesgrenze, Tram-Wendeschleife, touristischer Fuß- und Radverkehr.' },
+      { key: 'einheit', name: 'Platz der Einheit', osm: 'nwr["name"="Platz der Einheit"]', ersatz: [52.3985, 13.0610], info: 'Zentraler ÖPNV-Umsteigepunkt der Innenstadt.' },
+      { key: 'leipziger', name: 'Leipziger Dreieck / Lange Brücke', kreuzung: ['Lange Brücke|Leipziger Straße', 'Friedrich-Engels-Straße|Heinrich-Mann-Allee'], ersatz: [52.3893, 13.0670],
+        info: 'Hauptbahnhof-Umfeld, hochbelasteter Knoten Richtung Zentrum.' },
+      { key: 'asbabelsberg', name: 'AS Potsdam-Babelsberg (A115/L40)', osm: 'node["highway"="motorway_junction"]["name"~"Babelsberg"]', ersatz: [52.3760, 13.1490],
+        info: 'Übergang Autobahn ↔ Stadtnetz; Rückstau auf der Ausfahrt möglich.' },
+      { key: 'asnikolassee', name: 'AS Nikolassee (A115/B1)', osm: 'node["highway"="motorway_junction"]["name"~"Nikolassee"]', ersatz: [52.4248, 13.1905],
+        info: 'Verknüpfung A115 ↔ B1 (Potsdamer Chaussee) ↔ Wannsee.' },
+      { key: 'wannsee', name: 'Knoten Wannsee (Königstr. / Potsdamer Chaussee)', kreuzung: ['Königstraße', 'Potsdamer Chaussee|Wannseebadweg|Kronprinzessinnenweg'], ersatz: [52.4215, 13.1800],
+        info: 'Bahnhof Wannsee, B1, Freizeitverkehr Strandbad.' },
+      { key: 'grossbeerenknoten', name: 'Knoten Großbeerenstraße / Nuthestraße', kreuzung: ['Großbeerenstraße', 'Nuthestraße'], ersatz: [52.3860, 13.0930],
+        info: 'Übergang zwischen L40 und Ausweichroute durch Babelsberg.' },
+      { key: 'nuthetal', name: 'Dreieck Nuthetal (A115/A10)', osm: 'node["highway"="motorway_junction"]["name"~"Nuthetal"]', ersatz: [52.3405, 13.1170],
+        info: 'Anbindung an den Berliner Ring.' }
+    ] },
+
+  /* ---------- Quell- und Zielpunkte ---------- */
+  { id: 'freizeit', gruppe: 'Quell- & Zielpunkte', name: 'Freizeit', art: 'punkt', farbe: FARBE.freizeit, symbol: '★',
+    punkte: [
+      { name: 'Park Babelsberg', osm: 'nwr["leisure"="park"]["name"="Park Babelsberg"]', ersatz: [52.4040, 13.0960], info: 'UNESCO-Welterbe, Wochenend- und Tourismusverkehr.' },
+      { name: 'Schloss Glienicke', osm: 'nwr["name"="Schloss Glienicke"]', ersatz: [52.4155, 13.0960], info: 'UNESCO-Welterbe (Berliner Seite).' },
+      { name: 'Neuer Garten / Cecilienhof', osm: 'nwr["name"="Schloss Cecilienhof"]', ersatz: [52.4195, 13.0705], info: 'Touristisches Ziel.' },
+      { name: 'Heilandskirche Sacrow', osm: 'nwr["name"~"Heilandskirche"]', ersatz: [52.4205, 13.0950], info: 'Ausflugsziel, Rad- und Wassertourismus.' },
+      { name: 'Schiffbauergasse', osm: 'nwr["name"="Hans Otto Theater"]', ersatz: [52.4045, 13.0770], info: 'Kulturstandort (Theater, Waschhaus) direkt am Knoten Nuthestr./Berliner Str.' },
+      { name: 'Filmpark Babelsberg', osm: 'nwr["name"="Filmpark Babelsberg"]', ersatz: [52.3845, 13.1190], info: 'Freizeitpark, saisonale Spitzen.' },
+      { name: 'Strandbad Wannsee', osm: 'nwr["name"="Strandbad Wannsee"]', ersatz: [52.4370, 13.1780], info: 'Sommerliche Spitzenlasten (Pkw, S-Bahn, Bus).' },
+      { name: 'Pfaueninsel', osm: 'nwr["name"="Pfaueninsel"]', ersatz: [52.4330, 13.1300], info: 'Ausflugsziel, Fähre.' }
+    ] },
+  { id: 'arbeit', gruppe: 'Quell- & Zielpunkte', name: 'Arbeit', art: 'punkt', farbe: FARBE.arbeit, symbol: 'A',
+    punkte: [
+      { name: 'Medienstadt / Studio Babelsberg', osm: 'nwr["name"~"^Studio Babelsberg"]', ersatz: [52.3820, 13.1140], info: 'Großer Arbeitsplatzstandort der Medienbranche.' },
+      { name: 'Innenstadt / Landtag Brandenburg', osm: 'nwr["name"~"^Landtag Brandenburg"]', ersatz: [52.3955, 13.0600], info: 'Verwaltung, Einzelhandel, Landtag.' },
+      { name: 'Potsdam Hauptbahnhof / Speicherstadt', osm: 'nwr["railway"="station"]["name"="Potsdam Hauptbahnhof"]', ersatz: [52.3916, 13.0669], info: 'Büro- und Dienstleistungsstandort, wichtigster Verknüpfungspunkt.' },
+      { name: 'Europarc Dreilinden', osm: 'nwr["name"~"Europarc"]', ersatz: [52.3950, 13.1760], info: 'Gewerbe- und Bürostandort (Kleinmachnow) an der A115.' }
+    ] },
+  { id: 'wohnen', gruppe: 'Quell- & Zielpunkte', name: 'Wohnen', art: 'punkt', farbe: FARBE.wohnen, symbol: 'W',
+    punkte: [
+      { name: 'Babelsberg Nord', osm: 'node["place"]["name"="Babelsberg Nord"]', ersatz: [52.3975, 13.0950], info: 'Dichtes Wohnquartier.' },
+      { name: 'Babelsberg Süd', osm: 'node["place"]["name"="Babelsberg Süd"]', ersatz: [52.3880, 13.0990], info: 'Wohnquartier.' },
+      { name: 'Am Stern', osm: 'node["place"]["name"~"^(Am )?Stern$"]', ersatz: [52.3760, 13.1000], info: 'Großwohnsiedlung.' },
+      { name: 'Drewitz', osm: 'node["place"]["name"="Drewitz"]', ersatz: [52.3690, 13.1180], info: 'Großwohnsiedlung.' },
+      { name: 'Kirchsteigfeld', osm: 'node["place"]["name"="Kirchsteigfeld"]', ersatz: [52.3640, 13.1350], info: 'Wohnquartier am Stadtrand.' },
+      { name: 'Berliner Vorstadt', osm: 'node["place"]["name"="Berliner Vorstadt"]', ersatz: [52.4080, 13.0760], info: 'Villen- und Wohnquartier.' },
+      { name: 'Klein Glienicke', osm: 'node["place"]["name"="Klein Glienicke"]', ersatz: [52.4060, 13.1080], info: 'Kleiner Ortsteil in Insellage.' },
+      { name: 'Sacrow', osm: 'node["place"]["name"="Sacrow"]', ersatz: [52.4310, 13.0880], info: 'Dünn besiedelter Ortsteil.' },
+      { name: 'Kleinmachnow', osm: 'node["place"]["name"="Kleinmachnow"]', ersatz: [52.4020, 13.2150], info: 'Suburbane Wohngemeinde (Landkreis Potsdam-Mittelmark), starke Pendlerverflechtung.' }
+    ] },
+  { id: 'industrie', gruppe: 'Quell- & Zielpunkte', name: 'Industrie / Gewerbe', art: 'punkt', farbe: FARBE.industrie, symbol: 'I',
+    punkte: [
+      { name: 'Gewerbegebiet Drewitz', osm: 'nwr["landuse"~"industrial|commercial"]["name"~"Drewitz"]', ersatz: [52.3730, 13.1420], info: 'Gewerbe und Logistik nahe A115.' },
+      { name: 'Gewerbegebiet Babelsberg Süd / Medienstadt', osm: 'nwr["landuse"~"industrial|commercial"]["name"~"Babelsberg|Medienstadt"]', ersatz: [52.3800, 13.1080], info: 'Gewerbeflächen im Umfeld der Medienstadt.' }
+    ] },
+  { id: 'bildung', gruppe: 'Quell- & Zielpunkte', name: 'Schule / Universität', art: 'punkt', farbe: FARBE.bildung, symbol: 'U',
+    punkte: [
+      { name: 'Universität Potsdam – Campus Griebnitzsee', osm: 'nwr["amenity"="university"]["name"~"Griebnitzsee"]', ersatz: [52.3938, 13.1265], info: 'Hoher ÖPNV- und Radanteil.' },
+      { name: 'Hasso-Plattner-Institut', osm: 'nwr["name"~"^Hasso-Plattner-Institut"]', ersatz: [52.3935, 13.1330], info: 'Campus Griebnitzsee.' },
+      { name: 'Filmuniversität Babelsberg', osm: 'nwr["name"~"^Filmuniversität"]', ersatz: [52.3810, 13.1185], info: 'Hochschule in der Medienstadt.' }
+    ] },
+
+  /* ---------- Analyse ---------- */
+  /* einwohner = PLATZHALTER! durch LHP-Statistik ersetzen (auch direkt in der Karte bearbeitbar). */
+  { id: 'bevoelkerung', gruppe: 'Analyse', name: 'Bevölkerung (Kreisgröße)', art: 'punkt', stil: 'bevoelkerung', farbe: FARBE.bevoelkerung, aus: true,
+    punkte: [
+      { name: 'Innenstadt', osm: 'node["place"]["name"~"Innenstadt"]', ersatz: [52.3990, 13.0560], einwohner: 12000 },
+      { name: 'Berliner Vorstadt', osm: 'node["place"]["name"="Berliner Vorstadt"]', ersatz: [52.4080, 13.0760], einwohner: 10000 },
+      { name: 'Babelsberg Nord', osm: 'node["place"]["name"="Babelsberg Nord"]', ersatz: [52.3975, 13.0950], einwohner: 13000 },
+      { name: 'Babelsberg Süd', osm: 'node["place"]["name"="Babelsberg Süd"]', ersatz: [52.3880, 13.0990], einwohner: 13000 },
+      { name: 'Am Stern', osm: 'node["place"]["name"~"^(Am )?Stern$"]', ersatz: [52.3760, 13.1000], einwohner: 15000 },
+      { name: 'Drewitz', osm: 'node["place"]["name"="Drewitz"]', ersatz: [52.3690, 13.1180], einwohner: 7500 },
+      { name: 'Kirchsteigfeld', osm: 'node["place"]["name"="Kirchsteigfeld"]', ersatz: [52.3640, 13.1350], einwohner: 5500 },
+      { name: 'Klein Glienicke', osm: 'node["place"]["name"="Klein Glienicke"]', ersatz: [52.4060, 13.1080], einwohner: 400 },
+      { name: 'Sacrow', osm: 'node["place"]["name"="Sacrow"]', ersatz: [52.4310, 13.0880], einwohner: 150 },
+      { name: 'Berlin-Wannsee', osm: 'node["place"]["name"="Wannsee"]', ersatz: [52.4180, 13.1600], einwohner: 10000 },
+      { name: 'Kleinmachnow', osm: 'node["place"]["name"="Kleinmachnow"]', ersatz: [52.4020, 13.2150], einwohner: 21000 }
+    ] },
+  /* Konflikte: „knoten“ = Schlüssel eines Knotenpunkts oben (Position wird übernommen) */
+  { id: 'konflikte', gruppe: 'Analyse', name: 'Konfliktbereiche', art: 'punkt', stil: 'konflikt', farbe: FARBE.konflikt, aus: true,
+    punkte: [
+      { name: 'Knoten Nuthestraße / Berliner Straße', knoten: 'nuthe', radius: 220, info: 'Übergang Schnellstraße → Stadtstraße, Rückstau auf der Humboldtbrücke; Konflikte Kfz ↔ Tram 93 ↔ Rad/Fuß.' },
+      { name: 'Glienicker Brücke', knoten: 'glienicke', radius: 180, info: 'Engpass, Tram-Endpunkt, Touristen- und Radverkehr, Landesgrenze (Zuständigkeiten Berlin/Brandenburg).' },
+      { name: 'AS Potsdam-Babelsberg', knoten: 'asbabelsberg', radius: 250, info: 'Wechselwirkung Autobahn ↔ Stadtnetz: Rückstau aus der L40 auf die A115-Ausfahrt.' },
+      { name: 'Rudolf-Breitscheid-Straße', osm: 'way["highway"]["name"="Rudolf-Breitscheid-Straße"]', ersatz: [52.3935, 13.1050], radius: 250, info: 'Beengter Straßenraum: Schleichverkehr, Parken, Radverkehr, Schulwege, Bus.' },
+      { name: 'Bahnhof Griebnitzsee / Campus', osm: 'nwr["railway"="station"]["name"~"Griebnitzsee"]', ersatz: [52.3943, 13.1282], radius: 180, info: 'Hohe Fuß- und Radverkehrsströme (Studierende) an Querungen.' },
+      { name: 'Wannsee (B1 / A115 / Bahnhof)', knoten: 'wannsee', radius: 250, info: 'Übergang Bundesstraße ↔ Autobahn, Bahnhofsumfeld, Freizeitverkehr im Sommer.' },
+      { name: 'Leipziger Dreieck / Lange Brücke', knoten: 'leipziger', radius: 200, info: 'Hochbelasteter innerstädtischer Knoten, Tram-Bündelung.' }
+    ] },
+
+  /* ---------- Sensorkonzept ----------
+     „aufStrasse“ = Kategorie-ID; Sensor wird auf die OSM-Straße nahe „bei“ eingerastet. */
+  { id: 'sensSchleife', gruppe: 'Sensorkonzept', name: 'Induktionsschleife', art: 'punkt', stil: 'sensor', farbe: FARBE.sensorSchleife, symbol: '◉', aus: true,
+    punkte: [
+      { name: 'A115 Querschnitt Dreilinden', aufStrasse: 'a115', bei: [52.4025, 13.1810], info: 'Verkehrsstärke, Geschwindigkeit, Belegung je Fahrstreifen; 1-min-Intervalle, 24/7.' },
+      { name: 'A115 vor AS Potsdam-Babelsberg', aufStrasse: 'a115', bei: [52.3830, 13.1570], info: 'Rückstaudetektion; Auslöser für Steuerung der L40.' }
+    ] },
+  { id: 'sensRadar', gruppe: 'Sensorkonzept', name: 'Radar / Seitenradar', art: 'punkt', stil: 'sensor', farbe: FARBE.sensorRadar, symbol: '◉', aus: true,
+    punkte: [
+      { name: 'Humboldtbrücke', aufStrasse: 'l40', bei: [52.4005, 13.0742], info: 'Geschwindigkeit und Rückstau auf der Brücke.' },
+      { name: 'Rudolf-Breitscheid-Straße', aufStrasse: 'breitscheid', bei: [52.3938, 13.1080], info: 'Monitoring von Schleichverkehr.' },
+      { name: 'Großbeerenstraße', aufStrasse: 'grossbeeren', bei: [52.3830, 13.1120], info: 'Monitoring von Schleichverkehr.' }
+    ] },
+  { id: 'sensVideo', gruppe: 'Sensorkonzept', name: 'Videodetektion', art: 'punkt', stil: 'sensor', farbe: FARBE.sensorVideo, symbol: '◉', aus: true,
+    punkte: [
+      { name: 'Knoten Nuthestr./Berliner Str.', knoten: 'nuthe', info: 'Knotenstromerfassung, Rad- und Fußzählung, Warteschlangenlänge.' },
+      { name: 'Glienicker Brücke', knoten: 'glienicke', info: 'Kfz-, Rad- und Fußverkehr, Engpassüberwachung.' }
+    ] },
+  { id: 'sensBT', gruppe: 'Sensorkonzept', name: 'Bluetooth/WLAN (Reisezeit)', art: 'punkt', stil: 'sensor', farbe: FARBE.sensorBT, symbol: '◉', aus: true,
+    punkte: [
+      { name: 'Reisezeit L40 Drewitz', aufStrasse: 'l40', bei: [52.3730, 13.1150], info: 'Reisezeitmessung L40 (Paar mit Humboldtbrücke).' },
+      { name: 'Reisezeit B1 Wannsee', aufStrasse: 'b1', bei: [52.4200, 13.1600], info: 'Reisezeit B1 Wannsee ↔ Glienicker Brücke.' }
+    ] },
+  { id: 'sensFCD', gruppe: 'Sensorkonzept', name: 'FCD-Auswertepunkt', art: 'punkt', stil: 'sensor', farbe: FARBE.sensorFCD, symbol: '◉', aus: true,
+    punkte: [
+      { name: 'FCD-Segment A115', aufStrasse: 'a115', bei: [52.3935, 13.1700], info: 'Floating Car Data: flächige Reisezeiten und Stauerkennung als Ergänzung zu stationären Sensoren.' },
+      { name: 'FCD-Segment L40', aufStrasse: 'l40', bei: [52.3830, 13.0960], info: 'Floating Car Data auf der L40.' }
+    ] },
+  { id: 'sensCrowd', gruppe: 'Sensorkonzept', name: 'Crowdsourcing-Meldungen', art: 'punkt', stil: 'sensor', farbe: FARBE.sensorCrowd, symbol: '!', aus: true,
+    punkte: [
+      { name: 'Meldungen Baustellen/Unfälle (Babelsberg)', osm: 'node["place"]["name"="Babelsberg Nord"]', ersatz: [52.3990, 13.1000], info: 'Crowdsourcing (Navigations-Apps, Bürger-Meldeportal) für nicht messbare Ereignisse.' }
+    ] }
+];
+
+/* Hilfsfunktion für Brücken-Selektoren (Name in name oder bridge:name) */
+function bruecke(n) {
+  return `(way["bridge"]["name"="${n}"]({{bbox}});way["bridge:name"="${n}"]({{bbox}});way["man_made"="bridge"]["name"="${n}"]({{bbox}}););`;
+}
+
+/* =====================================================================
+   AB HIER: LOGIK (normalerweise keine Anpassung nötig)
+   ===================================================================== */
+
+/* ---------- Karte & Grundkarten ---------- */
+const karte = L.map('karte', { scrollWheelZoom: true, zoomControl: true });
+karte.fitBounds(START_AUSSCHNITT);
+L.control.scale({ imperial: false, position: 'bottomright' }).addTo(karte);
+karte.createPane('stroeme').style.zIndex = 450;            // Verkehrsströme über Linien, unter Markern
+const radRenderer = L.canvas({ padding: 0.5 });             // schnelles Zeichnen der vielen Radwege
+
+const grundLayer = GRUNDKARTEN.map(g => L.tileLayer(g.url, Object.assign({ attribution: OSM_ATTR + (g.zusatz || ''), referrerPolicy: 'strict-origin-when-cross-origin' }, g.opt)));
+const grundCtl = {}; GRUNDKARTEN.forEach((g, i) => grundCtl[g.name] = grundLayer[i]);
+L.control.layers(grundCtl, null, { position: 'topright', collapsed: true }).addTo(karte);
+let aktGrund = 0, kachelOk = 0, kachelFehler = 0;
+grundLayer.forEach((l, i) => {
+  l.on('tileload', () => { if (i === aktGrund) kachelOk++; });
+  l.on('tileerror', () => {
+    if (i !== aktGrund) return;
+    kachelFehler++;
+    if (kachelOk === 0 && kachelFehler >= 6 && aktGrund < grundLayer.length - 1) {
+      karte.removeLayer(l); grundLayer[aktGrund + 1].addTo(karte);
+      meldung(`Grundkarte „${GRUNDKARTEN[i].name}“ lädt nicht, ich wechsle zu „${GRUNDKARTEN[i + 1].name}“.`);
+    }
+  });
+});
+karte.on('baselayerchange', e => { aktGrund = grundLayer.indexOf(e.layer); kachelOk = 0; kachelFehler = 0; });
+grundLayer[0].addTo(karte);
+
+/* ---------- Hilfsfunktionen ---------- */
+const bb = b => `${b.s},${b.w},${b.n},${b.e}`;
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+/* Text mit einfacher Formatierung: <b>…</b> erlaubt, Zeilenumbrüche werden übernommen */
+const fmt = s => esc(s).replace(/&lt;(\/?b)&gt;/g, '<$1>').replace(/&lt;br\s*\/?&gt;/g, '<br>').replace(/\n/g, '<br>');
+const r6 = x => Math.round(x * 1e6) / 1e6;
+const r5 = x => Math.round(x * 1e5) / 1e5;
+function meldung(text, fehler = false) {
+  const d = document.createElement('div'); d.className = 'meldung' + (fehler ? ' fehler' : ''); d.textContent = text;
+  document.getElementById('meldungen').appendChild(d); setTimeout(() => d.remove(), 6000);
+}
+function icon(farbe, zeichen, g = 22, klasse = '') {
+  return L.divIcon({ className: '', iconSize: [g, g], iconAnchor: [g / 2, g / 2],
+    html: `<div class="marker-icon ${klasse}" style="width:${g}px;height:${g}px;background:${farbe}">${zeichen}</div>` });
+}
+function lsLesen(k, standard) { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? standard; } catch (e) { return standard; } }
+function lsSchreiben(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { meldung('Speichern im Browser nicht möglich. Bitte exportieren.', true); return false; } }
+
+/* ---------- Overpass: Abfrage mit Wiederholung, Parallelitätsgrenze, Zwischenspeicher ---------- */
+const CACHE_PREFIX = 'pko_osm_v4_';
+try { Object.keys(localStorage).filter(k => k.startsWith('pko_osm_v') && !k.startsWith(CACHE_PREFIX)).forEach(k => localStorage.removeItem(k)); } catch (e) {}
+function cacheGet(k) { try { const v = JSON.parse(localStorage.getItem(CACHE_PREFIX + k)); if (v && Date.now() - v.t < CACHE_TAGE * 864e5) return v.d; } catch (e) {} return null; }
+function cacheSet(k, d) { try { localStorage.setItem(CACHE_PREFIX + k, JSON.stringify({ t: Date.now(), d })); } catch (e) {} }
+function cacheDel(k) { try { localStorage.removeItem(CACHE_PREFIX + k); } catch (e) {} }
+const hash = s => { let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
+const pause = ms => new Promise(r => setTimeout(r, ms));
+
+const MAX_PARALLEL = 2;          // gleichzeitige Overpass-Anfragen (Server begrenzen das pro Nutzer)
+const ANFRAGE_TIMEOUT = 95000;   // ms, danach wird der nächste Server probiert
+let aktiveAnfragen = 0; const wartende = [];
+async function slot(fn) {
+  while (aktiveAnfragen >= MAX_PARALLEL) await new Promise(r => wartende.push(r));
+  aktiveAnfragen++;
+  try { return await fn(); } finally { aktiveAnfragen--; const n = wartende.shift(); if (n) n(); }
+}
+function overpass(query) {
+  return slot(async () => {
+    let letzter = new Error('keine Antwort');
+    for (let runde = 0; runde < 2; runde++) {
+      for (const url of OVERPASS_SERVER) {
+        const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), ANFRAGE_TIMEOUT);
+        try {
+          const r = await fetch(url, { method: 'POST', signal: ctl.signal, headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' }, body: 'data=' + encodeURIComponent(query) });
+          if (r.status === 429 || r.status === 504) { letzter = new Error(r.status === 429 ? 'Server ausgelastet' : 'Zeitüberschreitung am Server'); await pause(1500 * (runde + 1)); continue; }
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          const j = await r.json();
+          if (j.remark && /error|timed out|out of memory/i.test(j.remark)) throw new Error(j.remark.slice(0, 140));
+          return j;
+        } catch (e) { letzter = e.name === 'AbortError' ? new Error('Zeitüberschreitung') : e; }
+        finally { clearTimeout(t); }
+      }
+      await pause(2500);
+    }
+    throw letzter;
+  });
+}
+function teileGeometrie(geom, rund = r6) {
+  const out = []; let akt = [];
+  (geom || []).forEach(p => { if (p && p.lat != null) akt.push([rund(p.lat), rund(p.lon)]); else { if (akt.length > 1) out.push(akt); akt = []; } });
+  if (akt.length > 1) out.push(akt);
+  return out;
+}
+const TAGS = ['name', 'ref', 'operator', 'interval', 'from', 'to', 'network', 'population', 'highway', 'maxspeed', 'lanes', 'bridge:name', 'route',
+  'cycleway', 'cycleway:both', 'cycleway:left', 'cycleway:right', 'bicycle', 'foot', 'segregated', 'surface', 'bicycle_road', 'cyclestreet'];
+function tagsVon(el) { const t = {}; TAGS.forEach(k => { if (el.tags && el.tags[k]) t[k] = el.tags[k]; }); return t; }
+function kompakt(el, rund = r6) {
+  const o = { id: el.type[0] + el.id, tags: tagsVon(el), linien: [] };
+  if (el.type === 'node') o.pos = [rund(el.lat), rund(el.lon)];
+  if (el.center) o.pos = [rund(el.center.lat), rund(el.center.lon)];
+  if (el.geometry) o.linien = teileGeometrie(el.geometry, rund);
+  if (el.members) el.members.forEach(m => { if (m.type === 'way' && m.geometry && !/platform|stop/.test(m.role || '')) o.linien.push(...teileGeometrie(m.geometry, rund)); });
+  if (!o.pos && o.linien.length) { const l = o.linien[Math.floor(o.linien.length / 2)]; o.pos = l[Math.floor(l.length / 2)]; }
+  if (!o.pos && el.bounds) o.pos = [rund((el.bounds.minlat + el.bounds.maxlat) / 2), rund((el.bounds.minlon + el.bounds.maxlon) / 2)];
+  return o;
+}
+/* Routenrelationen schlank laden: Relationen ohne Geometrie + ihre Wege (nur im Gebiet) mit Geometrie,
+   dann im Browser zusammensetzen. Viel weniger Daten als „out geom“ auf Relationen. */
+function loeseRelationen(els, rund = r6) {
+  const wege = {}; els.forEach(e => { if (e.type === 'way' && e.geometry) wege[e.id] = e; });
+  const benutzt = new Set(), out = [];
+  els.filter(e => e.type === 'relation').forEach(r => {
+    const linien = [];
+    (r.members || []).forEach(m => { if (m.type === 'way' && !/platform|stop/.test(m.role || '') && wege[m.ref]) { benutzt.add(m.ref); linien.push(...teileGeometrie(wege[m.ref].geometry, rund)); } });
+    if (linien.length) out.push({ id: 'r' + r.id, tags: tagsVon(r), linien });
+  });
+  Object.values(wege).forEach(w => { if (!benutzt.has(w.id) && w.tags && w.tags.route) out.push(kompakt(w, rund)); });   // z. B. Fährwege ohne Relation
+  return out;
+}
+/* Eine Overpass-Anfrage aus mehreren Teilen; Trennung der Ergebnisse über „make marker“ */
+async function holeRoh(teile) {
+  const q = '[out:json][timeout:90];\n' + teile.map(t => `make marker k="${t.key}";out;\n${t.body}`).join('\n');
+  const j = await overpass(q);
+  const erg = {}; let akt = null;
+  j.elements.forEach(el => { if (el.type === 'marker') { akt = el.tags.k; erg[akt] = erg[akt] || []; } else if (akt) erg[akt].push(el); });
+  return erg;
+}
+function selektor(sel, b) { return sel.includes('{{bbox}}') ? sel.split('{{bbox}}').join(bb(b)) : `${sel}(${bb(b)});`; }
+
+/* =====================================================================
+   DATENMODELL
+   Jede Markierung ist ein „Objekt“ mit festem Schlüssel (key). Vorgegebene/OSM-Objekte
+   liegen in k.basis; Bearbeitungen und Löschungen werden als Überschreibung in
+   „aenderungen“ gespeichert. Eigene Einträge liegen vollständig in „eigene“.
+   ===================================================================== */
+const SP_EIGENE = 'pko_eigene_v1', SP_AEND = 'pko_aenderungen_v1', SP_STROEME = 'pko_stroeme_v1';
+let eigene = lsLesen(SP_EIGENE, []);
+eigene.forEach(e => { if (e.text == null) e.text = e.beschreibung || ''; delete e.beschreibung; });   // Übernahme aus älterer Version
+let aenderungen = lsLesen(SP_AEND, {});
+let stroeme = lsLesen(SP_STROEME, []);
+const speichereEigene = () => lsSchreiben(SP_EIGENE, eigene);
+const speichereAend = () => lsSchreiben(SP_AEND, aenderungen);
+const speichereStroeme = () => lsSchreiben(SP_STROEME, stroeme);
+
+const KAT = {};
+KATEGORIEN.forEach(k => {
+  k.layer = L.layerGroup(); k.basis = []; k.geo = [];
+  KAT[k.id] = k;
+  if (!k.aus) k.layer.addTo(karte);
+});
+const knotenPos = {};
+
+function objekteVon(k) {
+  const basis = k.basis.map(o => Object.assign({}, o, aenderungen[o.key] || {}));
+  const eig = eigene.filter(e => e.kat === k.id).map(e => Object.assign({ quelle: 'eigen', stand: 'Eigener Eintrag' }, e, { key: e.id }));
+  return basis.concat(eig).filter(o => !o.geloescht);
+}
+function renderKat(k) {
+  k.layer.clearLayers();
+  objekteVon(k).forEach(o => zeichneObjekt(k, o));
+}
+
+/* ---------- Darstellung eines Objekts ---------- */
+function typLabel(k, o) { return o.highlight ? 'Kritischer Knotenpunkt' : (k.unter || k.name); }
+function detailHtml(k, o) {
+  let h = '';
+  if (k.stil === 'bevoelkerung') h += `Einwohner: <b>${(Number(o.einwohner) || 0).toLocaleString('de-DE')}</b><br>`;
+  if (k.stil === 'konflikt' && o.radius) h += `Radius: ${o.radius} m<br>`;
+  if (o.text) h += fmt(o.text);
+  if (o.takt) h += `<br><b>Takt:</b> ${esc(o.takt)}`;
+  if (o.osmInfo) h += `<br>${o.osmInfo}`;
+  return h;
+}
+function ttHtml(k, o) {
+  return `<span class="typ">${esc(typLabel(k, o))}</span>${o.quelle === 'eigen' ? '<span class="typ">eigen</span>' : ''}${o.bearbeitet ? '<span class="typ">bearbeitet</span>' : ''}<b class="titel">${esc(o.name)}</b>${detailHtml(k, o)}<span class="quelle">${esc(o.stand || '')} · Klick: bearbeiten/löschen${o.linien ? '' : ', Street View'}</span>`;
+}
+function zeichneObjekt(k, o) {
+  let lay;
+  if (o.linien && o.linien.length) {
+    const w = k.staerke || 4;
+    const opt = { color: k.farbe, weight: w, opacity: .9, dashArray: k.gestrichelt ? (k.rad ? '5 4' : '8 6') : null, lineCap: 'round', lineJoin: 'round' };
+    if (k.rad || k.radroute) opt.renderer = radRenderer;
+    if (!k.rad) L.polyline(o.linien, { color: '#fff', weight: w + 3, opacity: .8, interactive: false, renderer: opt.renderer }).addTo(k.layer);
+    lay = L.polyline(o.linien, opt);
+    lay.on('mouseover', () => lay.setStyle({ weight: w + 3 }));
+    lay.on('mouseout', () => lay.setStyle({ weight: w }));
+    lay.on('click', e => { L.DomEvent.stop(e); lay.closeTooltip(); zeigePopup(k, o, e.latlng); });
+  } else if (o.pos) {
+    if (k.stil === 'bruecke' && o.brueckenLinien && !aenderungen[o.key]?.pos)
+      L.polyline(o.brueckenLinien, { color: FARBE.bruecke, weight: 9, opacity: .5, interactive: false }).addTo(k.layer);
+    if (k.stil === 'bevoelkerung') {
+      const ew = Number(o.einwohner) || 0;
+      lay = L.circle(o.pos, { radius: Math.max(60, Math.sqrt(ew) * 6), color: k.farbe, weight: 1, fillColor: k.farbe, fillOpacity: .2 });
+    } else if (k.stil === 'konflikt') {
+      lay = L.circle(o.pos, { radius: Number(o.radius) || 200, color: k.farbe, weight: 2, dashArray: '4 4', fillColor: k.farbe, fillOpacity: .15 });
+    } else {
+      const hl = o.highlight, fb = k.stil === 'knoten' && !hl ? FARBE.knoten : k.farbe;
+      lay = L.marker(o.pos, { icon: icon(fb, hl ? '!' : (k.symbol || '●'), hl ? 28 : (k.stil === 'knoten' ? 18 : 22),
+        (hl ? 'knoten-highlight ' : '') + (k.stil === 'bruecke' ? 'marker-bruecke ' : '') + (o.quelle === 'eigen' ? 'marker-eigen' : '')), zIndexOffset: hl ? 1000 : 0 });
+    }
+    lay.on('click', e => { L.DomEvent.stop(e); lay.closeTooltip(); zeigePopup(k, o, L.latLng(o.pos)); zeigeStreetView(o.pos, o.name); });
+  } else return;
+  lay.bindTooltip(() => ttHtml(k, o), { sticky: true, className: 'info-tt', direction: 'top', opacity: 1 });
+  lay.addTo(k.layer);
+}
+
+/* ---------- Infofenster mit Bearbeiten / Löschen ---------- */
+function zeigePopup(k, o, latlng) {
+  const div = document.createElement('div'); div.className = 'popup';
+  div.innerHTML = `<span class="typ">${esc(typLabel(k, o))}</span><b class="titel">${esc(o.name)}</b><div>${detailHtml(k, o)}</div>
+    <span class="quelle">${esc(o.stand || '')}</span>
+    <div class="popup-knoepfe"><button data-a="edit">✎ Bearbeiten</button><button data-a="del" class="gefahr">🗑 Löschen</button>
+    ${o.linien ? '<button data-a="sv">👁 Street View hier</button>' : ''}</div>`;
+  div.querySelector('[data-a=edit]').onclick = () => { karte.closePopup(); bearbeiteObjekt(k, o); };
+  div.querySelector('[data-a=del]').onclick = () => { karte.closePopup(); loescheObjekt(k, o); };
+  const sv = div.querySelector('[data-a=sv]'); if (sv) sv.onclick = () => zeigeStreetView([latlng.lat, latlng.lng], o.name);
+  L.popup({ maxWidth: 320, autoPanPaddingTopLeft: [20, 70] }).setLatLng(latlng).setContent(div).openOn(karte);
+}
+function aendereObjekt(k, o, werte) {
+  if (o.quelle === 'eigen') { const e = eigene.find(x => x.id === o.key); if (e) Object.assign(e, werte); speichereEigene(); }
+  else { aenderungen[o.key] = Object.assign({}, aenderungen[o.key], werte, { bearbeitet: true }); speichereAend(); }
+  renderKat(k);
+}
+function loescheObjekt(k, o) {
+  if (!confirm(`„${o.name}“ wirklich löschen?` + (o.quelle === 'eigen' ? '' : '\n(Vorgegebene Markierungen lassen sich über „Änderungen zurücksetzen“ wiederherstellen.)'))) return;
+  if (o.quelle === 'eigen') { eigene = eigene.filter(x => x.id !== o.key); speichereEigene(); }
+  else { aenderungen[o.key] = Object.assign({}, aenderungen[o.key], { geloescht: true }); speichereAend(); }
+  renderKat(k); meldung(`„${o.name}“ wurde gelöscht.`);
+}
+function felderFuer(k) {
+  const f = [{ name: 'name', label: 'Name / Bezeichnung *', typ: 'text', pflicht: true },
+             { name: 'text', label: 'Beschreibung (fett: <b>…</b>)', typ: 'textarea' }];
+  if (k.oepnv) f.push({ name: 'takt', label: 'Takt', typ: 'text', placeholder: 'z. B. 20 min' });
+  if (k.stil === 'bevoelkerung') f.push({ name: 'einwohner', label: 'Einwohner', typ: 'number', min: 0 });
+  if (k.stil === 'konflikt') f.push({ name: 'radius', label: 'Radius (m)', typ: 'number', min: 20 });
+  return f;
+}
+function bearbeiteObjekt(k, o) {
+  const felder = felderFuer(k);
+  const linie = !!(o.linien && o.linien.length);
+  dialog({ titel: `Bearbeiten: ${o.name}`, felder, werte: o, knoepfe: [
+    { text: 'Abbrechen', klasse: 'sekundaer', abbruch: true },
+    { text: linie ? '✎ Verlauf neu zeichnen' : '📍 Position neu setzen', klasse: 'sekundaer', aktion: w => {
+        if (linie) starteZeichnen({ modus: 'linie', farbe: k.farbe, titel: w.name, einrasten: k.strasse ? 'auto' : (k.rad || k.radroute) ? 'rad' : null,
+          fertig: lin => { aendereObjekt(k, o, Object.assign(w, { linien: [lin] })); meldung('Verlauf geändert.'); } });
+        else starteZeichnen({ modus: 'punkt', farbe: k.farbe, titel: w.name, fertig: p => { aendereObjekt(k, o, Object.assign(w, { pos: p })); meldung('Position geändert.'); } });
+      } },
+    { text: 'Speichern', klasse: 'primaer', submit: true, aktion: w => { aendereObjekt(k, o, w); meldung(`„${w.name}“ gespeichert.`); } }
+  ] });
+}
+
+/* =====================================================================
+   DIALOG-BAUKASTEN
+   felder: {name, label, typ: text|textarea|number|farbe|radio|checks|checkbox|range, optionen, pflicht}
+   knoepfe: {text, klasse, submit, abbruch, aktion(werte, form)}
+   ===================================================================== */
+const hg = document.getElementById('dialogHintergrund'), dlg = document.getElementById('dialog');
+function schliesseDialog() { hg.style.display = 'none'; }
+hg.addEventListener('click', ev => { if (ev.target === hg) schliesseDialog(); });
+function feldHtml(f, v) {
+  const val = v ?? f.standard ?? '';
+  const ph = f.placeholder ? ` placeholder="${esc(f.placeholder)}"` : '';
+  switch (f.typ) {
+    case 'textarea': return `<textarea name="${f.name}"${ph}>${esc(val)}</textarea>`;
+    case 'number': return `<input type="number" name="${f.name}" value="${esc(val)}" ${f.min != null ? `min="${f.min}"` : ''}>`;
+    case 'range': return `<input type="range" name="${f.name}" value="${esc(val)}" min="${f.min}" max="${f.max}" step="${f.step || 1}">`;
+    case 'farbe': return `<input type="color" name="${f.name}" value="${esc(val || '#000000')}">`;
+    case 'checkbox': return `<span class="einzel"><input type="checkbox" name="${f.name}" ${val ? 'checked' : ''}> ${esc(f.text || '')}</span>`;
+    case 'radio': return `<div class="optionen">${f.optionen.map(op => `<label><input type="radio" name="${f.name}" value="${esc(op.wert)}" ${op.wert === val ? 'checked' : ''}> ${esc(op.text)}</label>`).join('')}</div>`;
+    case 'checks': { const set = new Set(val || []); return `<div class="optionen">${f.optionen.map(op => `<label><input type="checkbox" name="${f.name}" value="${esc(op)}" ${set.has(op) ? 'checked' : ''}> ${esc(op)}</label>`).join('')}</div>`; }
+    default: return `<input type="text" name="${f.name}" value="${esc(val)}"${ph} ${f.pflicht ? 'required' : ''}>`;
+  }
+}
+function leseWerte(form, felder) {
+  const w = {};
+  felder.forEach(f => {
+    const el = form.elements[f.name];
+    if (f.typ === 'checks') w[f.name] = [...form.querySelectorAll(`input[name="${f.name}"]:checked`)].map(i => i.value);
+    else if (f.typ === 'checkbox') w[f.name] = el.checked;
+    else if (f.typ === 'number' || f.typ === 'range') w[f.name] = el.value === '' ? undefined : Number(el.value);
+    else w[f.name] = (el.value || '').trim();
+  });
+  return w;
+}
+function dialog({ titel, felder, werte = {}, knoepfe, nachAufbau }) {
+  dlg.innerHTML = `<h3>${esc(titel)}</h3><form novalidate>${felder.map(f => `<div class="feld f-${f.name}">${esc(f.label)}${feldHtml(f, werte[f.name])}</div>`).join('')}
+    <div class="knoepfe">${knoepfe.map((b, i) => `<button type="${b.submit ? 'submit' : 'button'}" class="${b.klasse || 'sekundaer'}" data-i="${i}">${esc(b.text)}</button>`).join('')}</div></form>`;
+  const form = dlg.querySelector('form');
+  const pruefe = () => { const p = felder.find(f => f.pflicht && !form.elements[f.name].value.trim()); if (p) { meldung(`Bitte „${p.label.replace(' *', '')}“ ausfüllen.`, true); form.elements[p.name].focus(); return false; } return true; };
+  knoepfe.forEach((b, i) => {
+    const btn = form.querySelector(`[data-i="${i}"]`);
+    if (b.abbruch) btn.onclick = schliesseDialog;
+    else if (!b.submit) btn.onclick = async () => { if (!pruefe()) return; const r = await b.aktion(leseWerte(form, felder), form); if (r !== false) schliesseDialog(); };
+  });
+  form.onsubmit = async ev => {
+    ev.preventDefault(); if (!pruefe()) return;
+    const b = knoepfe.find(x => x.submit); const r = await b.aktion(leseWerte(form, felder), form); if (r !== false) schliesseDialog();
+  };
+  if (nachAufbau) nachAufbau(form);
+  hg.style.display = 'flex';
+  const erstes = form.querySelector('input[type=text], textarea'); if (erstes) erstes.focus();
+}
+
+/* ---------- Legende ---------- */
+const symbolHtml = k => k.art === 'linie'
+  ? `<span class="linie" style="border-top-color:${k.farbe};border-top-style:${k.gestrichelt ? 'dashed' : 'solid'}"></span>`
+  : (k.stil === 'bevoelkerung' || k.stil === 'konflikt') ? `<span class="flaeche" style="background:${k.farbe}"></span>`
+  : `<span class="punkt" style="background:${k.farbe}"></span>`;
+const pfeilSymbol = (farbe, art) => `<svg width="26" height="12" viewBox="0 0 26 12"><line x1="${art === 'quell' ? 1 : 7}" y1="6" x2="${art === 'ziel' ? 25 : 19}" y2="6" stroke="${farbe}" stroke-width="3"/>
+  ${art !== 'ziel' ? `<polygon points="18,1 25,6 18,11" fill="${farbe}"/>` : ''}${art !== 'quell' ? `<polygon points="8,1 1,6 8,11" fill="${farbe}"/>` : ''}</svg>`;
+function setzeStatus(k, text, klasse = '') { const s = document.getElementById('st_' + k.id); if (s) { s.textContent = text; s.className = 'status ' + klasse; } }
+const STROM_LAYER = {};
+function legendenZeile(id, symbol, label, layer, plus, status = 'lädt …', neuLaden = null) {
+  const z = document.createElement('div'); z.className = 'zeile';
+  z.innerHTML = `<label class="eintrag"><input type="checkbox" ${karte.hasLayer(layer) ? 'checked' : ''}><span class="symbol">${symbol}</span>
+    <span class="txt">${label}<span class="status" id="st_${id}">${status}</span></span></label>
+    ${neuLaden ? '<button class="neu" title="Diese Kategorie neu aus OSM laden">⟳</button>' : ''}<button class="plus" title="Eintrag hinzufügen">+</button>`;
+  const cb = z.querySelector('input');
+  cb.addEventListener('change', () => cb.checked ? layer.addTo(karte) : karte.removeLayer(layer));
+  z.querySelector('.plus').addEventListener('click', plus);
+  if (neuLaden) {
+    const btn = z.querySelector('.neu');
+    btn.addEventListener('click', async () => { btn.classList.add('dreht'); await neuLaden(); btn.classList.remove('dreht'); });
+    // Klick auf „Fehler“ lädt ebenfalls neu
+    z.querySelector('.status').addEventListener('click', ev => { if (ev.target.classList.contains('fehler')) { ev.preventDefault(); btn.click(); } });
+  }
+  return { z, cb };
+}
+function gruppenBox(name, zeilen, neuLaden = null) {
+  const box = document.createElement('div'); box.className = 'gruppe';
+  box.innerHTML = `<div class="gruppe-kopf"><span>${esc(name)}</span>${neuLaden ? '<button class="btn-klein neuG" title="Ganze Gruppe neu aus OSM laden">⟳ neu laden</button>' : ''}<button class="btn-klein alle">alle an/aus</button></div>`;
+  zeilen.forEach(z => box.appendChild(z.z));
+  box.querySelector('.alle').addEventListener('click', () => {
+    const ziel = !zeilen.every(z => z.cb.checked);
+    zeilen.forEach(z => { if (z.cb.checked !== ziel) { z.cb.checked = ziel; z.cb.dispatchEvent(new Event('change')); } });
+  });
+  if (neuLaden) { const b = box.querySelector('.neuG'); b.addEventListener('click', async () => { b.disabled = true; b.textContent = '⟳ lädt …'; await neuLaden(); b.disabled = false; b.textContent = '⟳ neu laden'; }); }
+  return box;
+}
+const GRUPPEN = {};
+(function baueLegende() {
+  const inhalt = document.getElementById('legendeInhalt');
+  KATEGORIEN.forEach(k => (GRUPPEN[k.gruppe] = GRUPPEN[k.gruppe] || []).push(k));
+  Object.entries(GRUPPEN).forEach(([gName, liste]) => {
+    inhalt.appendChild(gruppenBox(gName, liste.map(k => legendenZeile(k.id, symbolHtml(k),
+      `${esc(k.name)}${k.unter ? ` <small>(${esc(k.unter)})</small>` : ''}`, k.layer, () => neuerEintragDialog(k), 'lädt …', () => ladeKategorien([k], { neu: true }))),
+      () => ladeKategorien(liste, { neu: true })));
+  });
+  // Verkehrsströme
+  const zeilen = Object.entries(STROM_ARTEN).map(([art, a]) => {
+    STROM_LAYER[art] = L.layerGroup().addTo(karte);
+    return legendenZeile('strom_' + art, pfeilSymbol(FARBE[art], art), esc(a.name), STROM_LAYER[art], () => stromDialog(null, art), '');
+  });
+  inhalt.appendChild(gruppenBox('Verkehrsströme', zeilen));
+})();
+
+/* =====================================================================
+   OSM-DATEN LADEN
+   Je Legendengruppe EINE Anfrage; schlägt sie fehl, wird jede Kategorie einzeln
+   versucht. Ergebnisse werden je Kategorie zwischengespeichert, d. h. eine
+   fehlgeschlagene Kategorie lässt sich mit ⟳ allein neu laden.
+   ===================================================================== */
+function radTyp(t) {
+  if (t.bicycle_road === 'yes' || t.cyclestreet === 'yes') return 'Fahrradstraße';
+  if (t.highway === 'cycleway') return 'Radweg';
+  if (/designated/.test(t.bicycle || '') && /designated/.test(t.foot || '')) return t.segregated === 'yes' ? 'Getrennter Geh- und Radweg' : 'Gemeinsamer Geh- und Radweg';
+  if (/designated/.test(t.bicycle || '')) return 'Radweg (freigegebener Weg)';
+  const c = [t.cycleway, t['cycleway:both'], t['cycleway:left'], t['cycleway:right']].join(' ');
+  if (/track/.test(c)) return 'Straßenbegleitender Radweg';
+  if (/shared_lane/.test(c)) return 'Markierte Mischverkehrsfläche';
+  if (/lane/.test(c)) return 'Radfahr- oder Schutzstreifen';
+  if (/busway/.test(c)) return 'Busspur mit Radfreigabe';
+  return 'Radverkehrsanlage';
+}
+const LINIEN_KAT = KATEGORIEN.filter(k => k.art === 'linie');
+const PUNKT_KAT = KATEGORIEN.filter(k => k.art === 'punkt');
+const punktKey = (k, p) => `${k.id}:${p.key || p.name}`;
+const istRelation = k => k.oepnv || k.radroute;
+
+/* Overpass-Teilabfragen einer Kategorie */
+function teileFuer(k) {
+  if (k.art === 'linie') {
+    const b = k.bbox || BBOX, B = bb(b);
+    if (istRelation(k)) {
+      const set = 'r' + k.id.replace(/\W/g, '');
+      const sel = selektor(k.osm, b).replace(/;\s*$/, '');
+      return [{ key: k.id, body: `${sel}->.${set};.${set} out body;way(r.${set})(${B});out geom(${B});way.${set};out geom(${B});` }];
+    }
+    return [{ key: k.id, body: selektor(k.osm, b) + `out geom(${B});` }];
+  }
+  return k.punkte.map((p, i) => {
+    const key = `${k.id}|${i}`;
+    if (p.kreuzung) {
+      const [a, b] = p.kreuzung, B = bb(BBOX);
+      return { key, body: `way["highway"]["name"~"^(${a})$"](${B})->.a;way["highway"]["name"~"^(${b})$"](${B})->.b;node(w.a)(w.b);out;` };
+    }
+    if (p.osm) return { key, body: selektor(p.osm, BBOX) + (k.stil === 'bruecke' ? 'out geom 10;' : 'out center 5;') };
+    return null;
+  }).filter(Boolean);
+}
+function verarbeite(k, roh) {
+  if (k.art === 'linie') {
+    const rund = k.rad || k.radroute ? r5 : r6, els = roh[k.id] || [];
+    return (istRelation(k) ? loeseRelationen(els, rund) : els.map(e => kompakt(e, rund))).filter(e => e.linien.length);
+  }
+  const d = {}; k.punkte.forEach((p, i) => { d[i] = (roh[`${k.id}|${i}`] || []).map(e => kompakt(e)); }); return d;
+}
+
+const ladend = new Set();
+async function ladeKategorien(kats, { neu = false } = {}) {
+  const offen = [];
+  kats.forEach(k => {
+    k._teile = teileFuer(k);
+    k._ck = 'kat_' + k.id + '_' + hash(k._teile.map(t => t.body).join('\n'));
+    if (neu) cacheDel(k._ck);
+    if (!k._teile.length) { k.daten = k.art === 'punkt' ? {} : []; kategorieFertig(k); return; }
+    const c = cacheGet(k._ck);
+    if (c) { k.daten = c; kategorieFertig(k); return; }
+    if (ladend.has(k.id) && !neu) return;   // läuft schon (⟳ startet trotzdem neu)
+    ladend.add(k.id); setzeStatus(k, 'lädt …'); offen.push(k);
+  });
+  if (!offen.length) return;
+  try {
+    const roh = await holeRoh(offen.flatMap(k => k._teile));
+    offen.forEach(k => uebernehme(k, roh));
+  } catch (e) {
+    if (offen.length > 1) await Promise.all(offen.map(k => holeRoh(k._teile).then(r => uebernehme(k, r)).catch(err => kategorieFehler(k, err))));
+    else kategorieFehler(offen[0], e);
+  }
+}
+function uebernehme(k, roh) { ladend.delete(k.id); k.daten = verarbeite(k, roh); k.fehler = null; cacheSet(k._ck, k.daten); kategorieFertig(k); }
+function kategorieFehler(k, e) {
+  ladend.delete(k.id); k.daten = null; k.fehler = e.message;
+  meldung(`„${k.name}“ konnte nicht geladen werden (${e.message}). Mit ⟳ neu laden.`, true);
+  kategorieFertig(k);
+}
+function kategorieFertig(k) {
+  if (k.art === 'linie') baueLinienBasis(k); else bauePunktBasis(k);
+  // abhängige Kategorien (Konflikte an Knoten, Sensoren auf Straßen) neu berechnen
+  PUNKT_KAT.filter(d => d !== k && d.punkte.some(p => (k.id === 'knoten' && p.knoten) || p.aufStrasse === k.id)).forEach(bauePunktBasis);
+}
+
+function baueLinienBasis(k) {
+  k.basis = []; k.geo = [];
+  if (k.daten === null) { setzeStatus(k, 'Fehler ⟳', 'fehler'); renderKat(k); return; }
+  const els = k.daten || [];
+  if (!els.length) { setzeStatus(k, 'keine OSM-Daten', 'fehler'); renderKat(k); return; }
+  if (k.strasse) {
+    const alle = els.flatMap(e => e.linien);
+    const namen = [...new Set(els.map(e => e.tags.name).filter(Boolean))].slice(0, 6).join(', ');
+    k.basis.push({ key: k.id, quelle: 'osm', name: k.name, text: k.info, linien: alle, stand: 'Geometrie: OpenStreetMap', osmInfo: namen ? `<b>Straßen (OSM):</b> ${esc(namen)}` : '' });
+    k.geo = alle;
+  } else {
+    els.forEach(e => {
+      const t = e.tags; let name, text = k.info, osmInfo = '';
+      if (k.oepnv) {
+        name = t.ref ? `${k.unter} ${t.ref}` : k.name;
+        osmInfo = [t.name && `<b>OSM:</b> ${esc(t.name)}`, t.operator && `<b>Betreiber:</b> ${esc(t.operator)}`, t.interval && `<b>OSM-Intervall:</b> ${esc(t.interval)}`].filter(Boolean).join('<br>');
+      } else if (k.rad) {
+        name = radTyp(t) + (t.name ? ` – ${t.name}` : ''); text = '';
+        osmInfo = [t.surface && `Belag: ${esc(t.surface)}`, t.segregated && `Getrennt: ${t.segregated === 'yes' ? 'ja' : 'nein'}`].filter(Boolean).join(' · ');
+      } else {
+        name = t.name || t.ref || k.name;
+        osmInfo = [t.network && `Netz: ${esc(t.network)}`, t.operator && `Betreiber: ${esc(t.operator)}`].filter(Boolean).join(' · ');
+      }
+      k.basis.push({ key: `${k.id}:${e.id}`, quelle: 'osm', name, text, takt: k.takt, linien: e.linien, osmInfo, stand: 'Geometrie: OpenStreetMap' });
+      k.geo.push(...e.linien);
+    });
+  }
+  setzeStatus(k, k.strasse ? 'OSM ✓' : `OSM ✓ (${els.length})`, 'ok');
+  renderKat(k);
+}
+
+function naechsterPunkt(latlng, linien) {
+  const Z = 17, p = karte.project(latlng, Z); let best = null, bd = Infinity;
+  linien.forEach(l => { for (let i = 0; i < l.length - 1; i++) {
+    const c = L.LineUtil.closestPointOnSegment(p, karte.project(l[i], Z), karte.project(l[i + 1], Z));
+    const d = c.distanceTo(p); if (d < bd) { bd = d; best = c; } } });
+  return best ? karte.unproject(best, Z) : L.latLng(latlng);
+}
+const mittel = ps => [r6(ps.reduce((s, x) => s + x[0], 0) / ps.length), r6(ps.reduce((s, x) => s + x[1], 0) / ps.length)];
+/* Aus mehreren OSM-Treffern den passenden wählen: den nächstgelegenen zur Ersatzkoordinate
+   (max. 3 km, schützt vor gleichnamigen Orten) und dessen direkte Nachbarn mitteln
+   (z. B. mehrere Kreuzungsknoten einer zweibahnigen Straße). */
+function waehlePos(els, ersatz) {
+  const ps = els.map(e => e.pos).filter(Boolean);
+  if (!ps.length) return null;
+  if (!ersatz) return mittel(ps);
+  const ref = L.latLng(ersatz);
+  ps.sort((a, b) => ref.distanceTo(a) - ref.distanceTo(b));
+  if (ref.distanceTo(ps[0]) > 3000) return null;
+  return mittel(ps.filter(q => L.latLng(q).distanceTo(ps[0]) < 150));
+}
+/* Lage eines Knotenpunkts: OSM-Ergebnis, sonst Ersatzkoordinate */
+function knotenLage(key) {
+  if (knotenPos[key]) return knotenPos[key];
+  const p = KAT.knoten.punkte.find(x => x.key === key);
+  return p ? { pos: p.ersatz, osm: false } : null;
+}
+function bauePunktBasis(k) {
+  let treffer = 0, osmNoetig = 0; k.basis = [];
+  k.punkte.forEach((p, i) => {
+    const key = punktKey(k, p); let pos = null, stand = '', osm = false;
+    const els = (k.daten && k.daten[i]) || [];
+    if (p.knoten) {
+      osmNoetig++;
+      const kl = knotenLage(p.knoten);
+      if (kl) { pos = kl.pos; osm = kl.osm; stand = osm ? 'Position: Knotenpunkt (OSM)' : '≈ Ersatzkoordinate des Knotens (Knoten nicht aus OSM geladen – ⟳ bei Knotenpunkte)'; }
+    } else if (p.aufStrasse) {
+      osmNoetig++;
+      const s = KAT[p.aufStrasse];
+      if (s && s.geo.length) { const ll = naechsterPunkt(p.bei, s.geo); pos = [r6(ll.lat), r6(ll.lng)]; osm = true; stand = 'Position: auf OSM-Straße eingerastet'; }
+    } else if (p.osm || p.kreuzung) {
+      osmNoetig++;
+      const w = waehlePos(els, p.ersatz);
+      if (w) { pos = w; osm = true; stand = 'Position: OpenStreetMap'; }
+    }
+    if (osm) treffer++;
+    if (!pos) { pos = p.ersatz || p.bei; stand = '≈ Ersatzkoordinate (in OSM nicht gefunden/geladen – bitte prüfen)'; }
+    if (!pos) return;
+    const near = e => e.pos && L.latLng(e.pos).distanceTo(L.latLng(pos)) < 500;
+    k.basis.push({ key, quelle: 'osm', name: p.name, text: p.info || '', einwohner: p.einwohner, radius: p.radius, highlight: p.highlight, pos, stand,
+      brueckenLinien: k.stil === 'bruecke' ? els.filter(near).flatMap(e => e.linien) : null,
+      osmInfo: els[0] && els[0].tags.population ? `OSM-Einwohnerangabe: ${esc(els[0].tags.population)}` : '' });
+    if (k.id === 'knoten' && p.key) {
+      const a = aenderungen[key] && aenderungen[key].pos;
+      knotenPos[p.key] = { pos: a || pos, osm: osm || !!a };
+    }
+  });
+  const offenOsm = k.punkte.some(p => p.osm || p.kreuzung) && k.daten === undefined;
+  if (offenOsm || ladend.has(k.id)) setzeStatus(k, 'lädt …');
+  else if (k.daten === null) setzeStatus(k, 'Fehler ⟳ (≈ Ersatz)', 'fehler');
+  else if (!osmNoetig || treffer === osmNoetig) setzeStatus(k, 'OSM ✓', 'ok');
+  else setzeStatus(k, `OSM ${treffer}/${osmNoetig}, Rest ≈`);
+  renderKat(k);
+}
+
+/* Reihenfolge: zuerst Straßen und Knoten (andere Kategorien bauen darauf auf) */
+const LADE_REIHENFOLGE = ['Straßennetz', 'Infrastruktur', 'Analyse', 'Quell- & Zielpunkte', 'Sensorkonzept', 'ÖPNV-Linien', 'Radverkehr'];
+function ladeAlles(neu = false) {
+  const gruppen = [...LADE_REIHENFOLGE.filter(g => GRUPPEN[g]), ...Object.keys(GRUPPEN).filter(g => !LADE_REIHENFOLGE.includes(g))];
+  return Promise.allSettled(gruppen.map(g => ladeKategorien(GRUPPEN[g], { neu })));
+}
+
+/* =====================================================================
+   NEUE EINTRÄGE („+“ in der Legende)
+   ===================================================================== */
+function neuerEintragDialog(k) {
+  const linie = k.art === 'linie';
+  const suchLabel = k.oepnv ? 'Liniennummer in OSM (z. B. 91, 638, S1)' : linie ? 'Straßenname in OSM (z. B. Zeppelinstraße)' : 'Name des Ortes in OSM (z. B. Volkspark Potsdam)';
+  const felder = felderFuer(k).concat([
+    { name: 'methode', label: 'Verortung', typ: 'radio', standard: 'osm', optionen: [{ wert: 'osm', text: 'Aus OSM laden (exakte Geometrie)' }, { wert: 'karte', text: linie ? 'Selbst in die Karte zeichnen' : 'Per Klick in die Karte setzen' }] },
+    { name: 'suche', label: suchLabel, typ: 'text', placeholder: 'leer = Name von oben verwenden' }
+  ]);
+  if (k.strasse || k.rad) felder.push({ name: 'einrasten', label: '', typ: 'checkbox', standard: true, text: 'Linie am Straßen-/Radnetz einrasten (Routing auf OSM-Basis)' });
+  dialog({ titel: `Neuer Eintrag: ${k.name}`, felder, knoepfe: [
+    { text: 'Abbrechen', klasse: 'sekundaer', abbruch: true },
+    { text: 'Weiter', klasse: 'primaer', submit: true, aktion: async (w, form) => {
+        const d = { id: 'e' + Date.now(), kat: k.id, name: w.name, text: w.text, takt: w.takt, einwohner: w.einwohner, radius: w.radius };
+        if (w.methode === 'osm') {
+          const btn = form.querySelector('.primaer'); btn.disabled = true; btn.textContent = 'Suche in OSM …';
+          try { await ausOsm(k, d, (w.suche || w.name).replace(/["\\]/g, '')); return true; }
+          catch (e) { meldung(e.message, true); btn.disabled = false; btn.textContent = 'Weiter'; return false; }
+        }
+        const fertig = g => { if (linie) d.linien = [g]; else d.pos = g; eigene.push(d); speichereEigene(); renderKat(k); if (!karte.hasLayer(k.layer)) k.layer.addTo(karte); meldung(`„${d.name}“ wurde hinzugefügt.`); };
+        starteZeichnen({ modus: linie ? 'linie' : 'punkt', farbe: k.farbe, titel: d.name, einrasten: w.einrasten ? (k.rad ? 'rad' : 'auto') : null, fertig });
+        return true;
+      } }
+  ], nachAufbau: form => {
+    const um = () => { const osm = form.elements.methode.value === 'osm'; form.querySelector('.f-suche').style.display = osm ? '' : 'none'; const e = form.querySelector('.f-einrasten'); if (e) e.style.display = osm ? 'none' : ''; };
+    form.querySelectorAll('input[name=methode]').forEach(r => r.addEventListener('change', um)); um();
+  } });
+}
+async function ausOsm(k, d, begriff) {
+  let sel, out;
+  if (k.oepnv) { sel = `relation["type"="route"]["route"~"^(${k.routeTyp})$"]["ref"="${begriff}"]`; out = `out geom(${bb(BBOX)});`; }
+  else if (k.radroute) { sel = `relation["type"="route"]["route"="bicycle"]["name"~"${begriff}",i]`; out = `out geom(${bb(BBOX)});`; }
+  else if (k.art === 'linie') { sel = `way["highway"]["name"="${begriff}"]`; out = 'out geom;'; }
+  else { sel = `nwr["name"~"${begriff}",i]`; out = 'out center 1;'; }
+  const j = await overpass(`[out:json][timeout:60];${sel}(${bb(BBOX)});${out}`);
+  const els = j.elements.map(e => kompakt(e));
+  if (k.art === 'linie') {
+    const linien = els.flatMap(e => e.linien);
+    if (!linien.length) throw new Error(`„${begriff}“ wurde im Untersuchungsgebiet in OSM nicht gefunden.`);
+    d.linien = linien;
+  } else {
+    const e = els.find(x => x.pos); if (!e) throw new Error(`„${begriff}“ wurde im Untersuchungsgebiet in OSM nicht gefunden.`);
+    d.pos = e.pos;
+  }
+  eigene.push(d); speichereEigene(); renderKat(k);
+  if (!karte.hasLayer(k.layer)) k.layer.addTo(karte);
+  karte.fitBounds(d.linien ? L.polyline(d.linien).getBounds() : L.latLngBounds([d.pos, d.pos]).pad(0.01), { maxZoom: 16 });
+  meldung(`„${d.name}“ wurde aus OSM übernommen.`);
+}
+
+/* =====================================================================
+   ZEICHENMODUS (Punkte, Linien, Verkehrsströme)
+   modus 'punkt': ein Klick · 'linie': Klicks, Ende per Doppelklick/Rechtsklick/„Fertig“
+   modus 'strom': Ankerpunkte per Klick, Ende per RECHTSKLICK oder „Fertig“
+   ===================================================================== */
+const leiste = document.getElementById('zeichenleiste');
+let zeichnung = null;
+function starteZeichnen({ modus, farbe, titel, einrasten = null, fertig }) {
+  if (zeichnung) aufraeumen();
+  zeichnung = { modus, farbe, titel, einrasten, fertig, pts: [], vorschau: L.layerGroup().addTo(karte) };
+  karte.doubleClickZoom.disable(); karte.closePopup(); document.getElementById('karte').classList.add('zeichnen');
+  const txt = {
+    punkt: `📍 <b>${esc(titel)}</b>: Klicke auf die gewünschte Stelle in der Karte.`,
+    linie: `✎ <b>${esc(titel)}</b>: Punkte entlang des Verlaufs anklicken, beenden mit Doppelklick, Rechtsklick oder „Fertig“.${einrasten ? ' Die Linie rastet am Netz ein.' : ''}`,
+    strom: `➜ <b>${esc(titel)}</b>: Ankerpunkte setzen (Linksklick). <b>Rechtsklick</b> bestätigt und beendet das Einzeichnen.`
+  }[modus];
+  leiste.innerHTML = `<span>${txt}</span>${modus !== 'punkt' ? '<button data-a="fertig">Fertig</button><button class="sek" data-a="zurueck">Letzten Punkt entfernen</button>' : ''}<button class="sek" data-a="abbruch">Abbrechen</button>`;
+  leiste.style.display = 'flex';
+  leiste.querySelectorAll('button').forEach(b => b.onclick = () => ({ fertig: beendeZeichnen, zurueck: () => { zeichnung.pts.pop(); vorschau(); }, abbruch: abbrechen })[b.dataset.a]());
+}
+function vorschau() {
+  const z = zeichnung; z.vorschau.clearLayers();
+  if (z.pts.length > 1) {
+    const verlauf = z.modus === 'strom' ? glaette(z.pts) : z.pts;
+    L.polyline(verlauf, { color: z.farbe, weight: 4, dashArray: '6 6', interactive: false }).addTo(z.vorschau);
+  }
+  z.pts.forEach((p, i) => L.circleMarker(p, { radius: z.modus === 'strom' ? 6 : 5, color: '#fff', weight: 2, fillColor: z.modus === 'strom' && i === 0 ? '#000' : z.farbe, fillOpacity: 1, interactive: false })
+    .bindTooltip(z.modus === 'strom' ? (i === 0 ? 'Anker 1 (Anfang)' : `Anker ${i + 1}`) : '', { permanent: false }).addTo(z.vorschau));
+}
+function aufraeumen() { if (!zeichnung) return; karte.removeLayer(zeichnung.vorschau); zeichnung = null; leiste.style.display = 'none'; karte.doubleClickZoom.enable(); document.getElementById('karte').classList.remove('zeichnen'); }
+function abbrechen() { aufraeumen(); meldung('Zeichnen abgebrochen.'); }
+async function beendeZeichnen() {
+  const z = zeichnung; if (!z || z.fertig_) return;
+  if (z.pts.length < 2) { meldung('Bitte mindestens zwei Punkte setzen.', true); return; }
+  z.fertig_ = true;
+  let linie = z.pts.map(p => [r6(p[0]), r6(p[1])]);
+  if (z.einrasten) {
+    try {
+      const coords = linie.map(p => `${p[1]},${p[0]}`).join(';');
+      const r = await fetch(`${ROUTING[z.einrasten]}${coords}?overview=full&geometries=geojson`);
+      const j = await r.json(); if (j.code !== 'Ok') throw new Error(j.code);
+      linie = j.routes[0].geometry.coordinates.map(c => [r6(c[1]), r6(c[0])]);
+    } catch (e) { meldung('Einrasten am Netz nicht möglich, die Linie wird wie gezeichnet übernommen.', true); }
+  }
+  aufraeumen(); z.fertig(linie);
+}
+/* Klicks direkt am Kartencontainer abfangen (Capture-Phase), damit auch Klicks auf
+   vorhandene Linien/Marker beim Zeichnen zählen. Verschieben der Karte zählt nicht. */
+const kc = karte.getContainer(); let downXY = null, letzterKlick = null;
+kc.addEventListener('mousedown', ev => { downXY = [ev.clientX, ev.clientY]; }, true);
+kc.addEventListener('click', ev => {
+  if (!zeichnung || ev.target.closest('.leaflet-control')) return;
+  ev.stopPropagation();
+  if (downXY && Math.hypot(ev.clientX - downXY[0], ev.clientY - downXY[1]) > 5) return;
+  const jetzt = Date.now();
+  if (zeichnung.modus === 'linie' && letzterKlick && jetzt - letzterKlick.t < 400 && Math.hypot(ev.clientX - letzterKlick.x, ev.clientY - letzterKlick.y) < 6) { letzterKlick = null; beendeZeichnen(); return; }
+  letzterKlick = { t: jetzt, x: ev.clientX, y: ev.clientY };
+  const ll = karte.mouseEventToLatLng(ev), p = [ll.lat, ll.lng];
+  if (zeichnung.modus === 'punkt') { const z = zeichnung; aufraeumen(); z.fertig([r6(p[0]), r6(p[1])]); return; }
+  const l = zeichnung.pts[zeichnung.pts.length - 1];
+  if (!l || Math.abs(l[0] - p[0]) + Math.abs(l[1] - p[1]) > 1e-6) zeichnung.pts.push(p);
+  vorschau();
+}, true);
+kc.addEventListener('dblclick', ev => {
+  if (!zeichnung || ev.target.closest('.leaflet-control')) return;
+  ev.stopPropagation(); if (zeichnung.modus === 'linie') beendeZeichnen();
+}, true);
+kc.addEventListener('contextmenu', ev => {
+  if (!zeichnung) return;
+  ev.preventDefault(); ev.stopPropagation();
+  if (zeichnung.modus !== 'punkt') beendeZeichnen();
+}, true);
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape') { if (zeichnung) abbrechen(); else { schliesseDialog(); schliesseSV(); } } });
+
+/* =====================================================================
+   VERKEHRSSTRÖME
+   Ankerpunkte → geglättete Linie (Catmull-Rom) → Linie aus Pfeilen.
+   quell: Pfeile erster → letzter Anker · ziel: letzter → erster · binnen: beide Richtungen
+   ===================================================================== */
+function glaette(pts) {
+  if (pts.length < 3) return pts.map(p => L.latLng(p));
+  const Z = 16, P = pts.map(p => karte.project(p, Z)), out = [];
+  for (let i = 0; i < P.length - 1; i++) {
+    const p0 = P[i - 1] || P[i], p1 = P[i], p2 = P[i + 1], p3 = P[i + 2] || P[i + 1];
+    for (let s = 0; s < 12; s++) {
+      const t = s / 12, t2 = t * t, t3 = t2 * t;
+      out.push(L.point(
+        0.5 * (2 * p1.x + (-p0.x + p2.x) * t + (2 * p0.x - 5 * p1.x + 4 * p2.x - p3.x) * t2 + (-p0.x + 3 * p1.x - 3 * p2.x + p3.x) * t3),
+        0.5 * (2 * p1.y + (-p0.y + p2.y) * t + (2 * p0.y - 5 * p1.y + 4 * p2.y - p3.y) * t2 + (-p0.y + 3 * p1.y - 3 * p2.y + p3.y) * t3)));
+    }
+  }
+  out.push(P[P.length - 1]);
+  return out.map(p => karte.unproject(p, Z));
+}
+function pfeilGeometrie(latlngs, art, staerke) {
+  const z = karte.getZoom(), P = latlngs.map(p => karte.project(p, z));
+  const cum = [0]; for (let i = 1; i < P.length; i++) cum.push(cum[i - 1] + P[i].distanceTo(P[i - 1]));
+  const gesamt = cum[cum.length - 1]; if (gesamt < 2) return { schaefte: [], spitzen: [] };
+  const H = 7 + staerke * 2.2, B = 4 + staerke * 1.5;          // Pfeilspitze: Länge, halbe Breite
+  let D = 30 + staerke * 4, G = 8 + staerke;                   // Pfeillänge, Lücke (Pixel)
+  let n = Math.max(1, Math.round((gesamt + G) / (D + G)));
+  if (n > 400) n = 400;
+  D = (gesamt - (n - 1) * G) / n;
+  if (D < H * 1.5) { n = Math.max(1, Math.floor((gesamt + G) / (H * 1.5 + G))); D = (gesamt - (n - 1) * G) / n; }
+  const an = s => {
+    s = Math.max(0, Math.min(gesamt, s)); let i = 1; while (i < cum.length - 1 && cum[i] < s) i++;
+    const a = P[i - 1], b = P[i], l = cum[i] - cum[i - 1] || 1, t = (s - cum[i - 1]) / l;
+    return { p: L.point(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t), d: L.point((b.x - a.x) / l, (b.y - a.y) / l), i };
+  };
+  const stueck = (s0, s1) => { const A = an(s0), E = an(s1), pts = [A.p]; for (let i = A.i; i < E.i; i++) pts.push(P[i]); pts.push(E.p); return pts.map(p => karte.unproject(p, z)); };
+  const spitze = (s, vor) => { const q = an(s), d = vor ? q.d : q.d.multiplyBy(-1), basis = q.p.subtract(d.multiplyBy(H)), nrm = L.point(-d.y, d.x).multiplyBy(B);
+    return [q.p, basis.add(nrm), basis.subtract(nrm)].map(p => karte.unproject(p, z)); };
+  const schaefte = [], spitzen = [];
+  const vor = art !== 'ziel', rueck = art !== 'quell';
+  for (let j = 0; j < n; j++) {
+    const s0 = j * (D + G), s1 = s0 + D;
+    schaefte.push(stueck(rueck ? s0 + H * 0.8 : s0, vor ? s1 - H * 0.8 : s1));
+    if (vor) spitzen.push([spitze(s1, true)]);
+    if (rueck) spitzen.push([spitze(s0, false)]);
+  }
+  return { schaefte, spitzen };
+}
+function renderStroeme() {
+  Object.values(STROM_LAYER).forEach(l => l.clearLayers());
+  stroeme.forEach(s => {
+    const ziel = STROM_LAYER[s.art]; if (!ziel || !s.anker || s.anker.length < 2) return;
+    const verlauf = glaette(s.anker), st = Number(s.staerke) || 4;
+    const g = pfeilGeometrie(verlauf, s.art, st);
+    L.polyline(g.schaefte, { pane: 'stroeme', color: s.farbe, weight: st, opacity: .95, lineCap: 'butt', interactive: false }).addTo(ziel);
+    if (g.spitzen.length) L.polygon(g.spitzen, { pane: 'stroeme', color: s.farbe, weight: 1, fillColor: s.farbe, fillOpacity: 1, interactive: false }).addTo(ziel);
+    // unsichtbare, breite Linie für Hover/Klick
+    const hit = L.polyline(verlauf, { pane: 'stroeme', color: s.farbe, weight: st + 14, opacity: 0.01 }).addTo(ziel);
+    const html = () => `<span class="typ">Verkehrsstrom</span><span class="typ">${esc(STROM_ARTEN[s.art].name)}</span><b class="titel">${esc(s.name || STROM_ARTEN[s.art].name)}</b>
+      ${s.mittel && s.mittel.length ? `<b>Verkehrsmittel:</b> ${esc(s.mittel.join(', '))}<br>` : ''}${fmt(s.beschreibung || '')}`;
+    hit.bindTooltip(html, { sticky: true, className: 'info-tt', direction: 'top', opacity: 1 });
+    hit.on('mouseover', () => hit.setStyle({ opacity: 0.15 })); hit.on('mouseout', () => hit.setStyle({ opacity: 0.01 }));
+    hit.on('click', e => {
+      L.DomEvent.stop(e); hit.closeTooltip();
+      const div = document.createElement('div'); div.className = 'popup';
+      div.innerHTML = html() + `<div class="popup-knoepfe"><button data-a="edit">✎ Bearbeiten</button><button data-a="neu">✎ Verlauf neu zeichnen</button><button data-a="del" class="gefahr">🗑 Löschen</button></div>`;
+      div.querySelector('[data-a=edit]').onclick = () => { karte.closePopup(); stromDialog(s); };
+      div.querySelector('[data-a=neu]').onclick = () => { karte.closePopup(); starteZeichnen({ modus: 'strom', farbe: s.farbe, titel: s.name || STROM_ARTEN[s.art].name, fertig: a => { s.anker = a; speichereStroeme(); renderStroeme(); } }); };
+      div.querySelector('[data-a=del]').onclick = () => { karte.closePopup(); if (confirm('Verkehrsstrom wirklich löschen?')) { stroeme = stroeme.filter(x => x !== s); speichereStroeme(); renderStroeme(); } };
+      L.popup({ maxWidth: 320 }).setLatLng(e.latlng).setContent(div).openOn(karte);
+    });
+  });
+  Object.keys(STROM_ARTEN).forEach(art => { const s = document.getElementById('st_strom_' + art); if (s) { const n = stroeme.filter(x => x.art === art).length; s.textContent = n ? `(${n})` : ''; } });
+}
+karte.on('zoomend', renderStroeme);
+
+function stromDialog(s, artVorgabe) {
+  const neu = !s;
+  const werte = s ? Object.assign({}, s) : { art: artVorgabe || 'quell', farbe: FARBE[artVorgabe || 'quell'], staerke: 4, mittel: [] };
+  const felder = [
+    { name: 'art', label: '1. Art des Verkehrsstroms', typ: 'radio', optionen: Object.entries(STROM_ARTEN).map(([w, a]) => ({ wert: w, text: `${a.name} (${a.info})` })) },
+    { name: 'mittel', label: '2. Hauptsächlich beteiligte Verkehrsmittel / Verkehrsteilnehmende', typ: 'checks', optionen: VERKEHRSMITTEL },
+    { name: 'beschreibung', label: '3. Kurze Beschreibung', typ: 'textarea', placeholder: 'z. B. Morgendlicher Berufspendelverkehr aus Kleinmachnow in die Medienstadt …' },
+    { name: 'name', label: 'Bezeichnung (optional)', typ: 'text', placeholder: 'z. B. Pendler Berlin → Medienstadt' },
+    { name: 'farbe', label: 'Farbe', typ: 'farbe' },
+    { name: 'staerke', label: 'Linienstärke (z. B. nach Bedeutung)', typ: 'range', min: 2, max: 12 }
+  ];
+  dialog({ titel: neu ? 'Neuer Verkehrsstrom' : 'Verkehrsstrom bearbeiten', felder, werte, knoepfe: [
+    { text: 'Abbrechen', klasse: 'sekundaer', abbruch: true },
+    { text: neu ? 'Weiter: Ankerpunkte setzen' : 'Speichern', klasse: 'primaer', submit: true, aktion: w => {
+        if (!w.mittel.length) { meldung('Bitte mindestens ein Verkehrsmittel auswählen.', true); return false; }
+        if (!neu) { Object.assign(s, w); speichereStroeme(); renderStroeme(); meldung('Verkehrsstrom gespeichert.'); return; }
+        starteZeichnen({ modus: 'strom', farbe: w.farbe, titel: w.name || STROM_ARTEN[w.art].name, fertig: anker => {
+          stroeme.push(Object.assign({ id: 's' + Date.now(), anker }, w)); speichereStroeme();
+          if (!karte.hasLayer(STROM_LAYER[w.art])) STROM_LAYER[w.art].addTo(karte);
+          renderStroeme(); meldung('Verkehrsstrom eingezeichnet.');
+        } });
+      } }
+  ], nachAufbau: form => {
+    // Farbe folgt der Art, solange sie nicht von Hand geändert wurde
+    let handFarbe = !neu;
+    form.elements.farbe.addEventListener('input', () => handFarbe = true);
+    form.querySelectorAll('input[name=art]').forEach(r => r.addEventListener('change', () => { if (!handFarbe) form.elements.farbe.value = FARBE[r.value]; }));
+  } });
+}
+document.getElementById('btnStrom').onclick = () => stromDialog(null);
+
+/* =====================================================================
+   GOOGLE STREET VIEW
+   ===================================================================== */
+const svPanel = document.getElementById('svPanel'), svBild = document.getElementById('svBild'), svFuss = document.getElementById('svFuss');
+let gmPromise = null, svPanorama = null, svAnfrage = 0;
+function schliesseSV() { svPanel.classList.remove('offen'); svBild.innerHTML = ''; svPanorama = null; }
+document.getElementById('svZu').onclick = schliesseSV;
+function ladeGoogle() {
+  if (gmPromise) return gmPromise;
+  gmPromise = new Promise((res, rej) => {
+    window.__pkoGmInit = () => res();
+    window.gm_authFailure = () => { gmPromise = null; rej(new Error('Google-API-Key ungültig oder Maps JavaScript API nicht aktiviert.')); };
+    const s = document.createElement('script');
+    s.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(GOOGLE_MAPS_API_KEY)}&callback=__pkoGmInit&v=weekly&language=de`;
+    s.async = true; s.onerror = () => { gmPromise = null; rej(new Error('Google Maps konnte nicht geladen werden.')); };
+    document.head.appendChild(s);
+  });
+  return gmPromise;
+}
+function richtung(von, nach) {   // Kompassrichtung (Grad) von Punkt A nach Punkt B
+  const r = Math.PI / 180, f1 = von[0] * r, f2 = nach[0] * r, dl = (nach[1] - von[1]) * r;
+  return (Math.atan2(Math.sin(dl) * Math.cos(f2), Math.cos(f1) * Math.sin(f2) - Math.sin(f1) * Math.cos(f2) * Math.cos(dl)) / r + 360) % 360;
+}
+function googleLink(pos, heading) {
+  return `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${pos[0]},${pos[1]}${heading != null ? `&heading=${Math.round(heading)}` : ''}`;
+}
+async function zeigeStreetView(pos, titel) {
+  const nr = ++svAnfrage;
+  svPanel.classList.add('offen');
+  document.getElementById('svTitel').textContent = titel || '';
+  svBild.innerHTML = '<div class="leer">Street View wird gesucht …</div>';
+  const link = `<a href="${googleLink(pos)}" target="_blank" rel="noopener">In Google Street View öffnen ↗</a>`;
+  if (!GOOGLE_MAPS_API_KEY) {
+    // Ohne Key: öffentliche Einbettung, Google wählt das nächstgelegene Bild
+    svBild.innerHTML = `<iframe src="https://www.google.com/maps?layer=c&cbll=${pos[0]},${pos[1]}&cbp=11,0,0,0,0&output=svembed&hl=de" allowfullscreen loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Google Street View"></iframe>`;
+    svFuss.innerHTML = `${link}<br>Ohne Google-API-Key wählt Google das nächstgelegene Bild selbst. Die Prüfung des ${SV_RADIUS}-m-Radius und der Ausschluss von Innenaufnahmen funktionieren nur mit Key (siehe <code>GOOGLE_MAPS_API_KEY</code> im Code). Bleibt das Fenster leer, bitte den Link verwenden.`;
+    return;
+  }
+  try {
+    await ladeGoogle();
+    const g = google.maps, sv = new g.StreetViewService();
+    const req = { location: { lat: pos[0], lng: pos[1] }, radius: SV_RADIUS, preference: g.StreetViewPreference.BEST,
+                  sources: [g.StreetViewSource.GOOGLE, g.StreetViewSource.OUTDOOR] };   // nur offizielle Außenaufnahmen (keine Innenräume)
+    let data;
+    try { ({ data } = await sv.getPanorama(req)); } catch (e) { data = null; }
+    if (nr !== svAnfrage) return;
+    if (!data || !data.location) { svBild.innerHTML = '<div class="leer">Kein Street View verfügbar</div>'; svFuss.innerHTML = `Kein Bild im Umkreis von ${SV_RADIUS} m. ${link}`; return; }
+    const panoPos = [data.location.latLng.lat(), data.location.latLng.lng()];
+    const abstand = L.latLng(panoPos).distanceTo(L.latLng(pos));
+    const heading = abstand > 3 ? richtung(panoPos, pos) : (data.tiles && data.tiles.centerHeading) || 0;   // Blick auf den Punkt
+    svBild.innerHTML = '<div class="gm"></div>';
+    svPanorama = new g.StreetViewPanorama(svBild.firstChild, { pano: data.location.pano, pov: { heading, pitch: 0 }, zoom: 0,
+      addressControl: false, fullscreenControl: true, motionTracking: false, showRoadLabels: true });
+    svFuss.innerHTML = `Aufnahme: ${esc(data.imageDate || 'unbekannt')} · Abstand zum Punkt: ${Math.round(abstand)} m · <a href="${googleLink(panoPos, heading)}" target="_blank" rel="noopener">In Google Maps öffnen ↗</a>`;
+  } catch (e) {
+    if (nr !== svAnfrage) return;
+    svBild.innerHTML = `<div class="leer">Street View konnte nicht eingebettet werden.</div>`;
+    svFuss.innerHTML = `${esc(e.message)} ${link}`;
+  }
+}
+
+/* =====================================================================
+   EXPORT / IMPORT / ZURÜCKSETZEN
+   ===================================================================== */
+const toGeo = l => l.map(p => [p[1], p[0]]);
+document.getElementById('btnExport').onclick = () => {
+  const fc = { type: 'FeatureCollection', aenderungen,
+    features: eigene.map(e => ({ type: 'Feature', properties: { typ: 'eintrag', id: e.id, kategorie: e.kat, name: e.name, beschreibung: e.text, takt: e.takt, einwohner: e.einwohner, radius: e.radius },
+      geometry: e.linien ? { type: 'MultiLineString', coordinates: e.linien.map(toGeo) } : { type: 'Point', coordinates: [e.pos[1], e.pos[0]] } }))
+    .concat(stroeme.map(s => ({ type: 'Feature', properties: { typ: 'verkehrsstrom', id: s.id, art: s.art, name: s.name, verkehrsmittel: s.mittel, beschreibung: s.beschreibung, farbe: s.farbe, staerke: s.staerke },
+      geometry: { type: 'LineString', coordinates: toGeo(s.anker) } }))) };
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(fc, null, 2)], { type: 'application/geo+json' }));
+  a.download = 'potsdam_korridor_ost.geojson'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+document.getElementById('dateiImport').onchange = ev => {
+  const datei = ev.target.files[0]; if (!datei) return;
+  datei.text().then(t => {
+    const fc = JSON.parse(t); let n = 0;
+    (fc.features || []).forEach(ft => {
+      const pr = ft.properties || {}, g = ft.geometry || {}; const vonGeo = l => l.map(c => [c[1], c[0]]);
+      if (pr.typ === 'verkehrsstrom' && g.type === 'LineString') {
+        stroeme = stroeme.filter(x => x.id !== pr.id);
+        stroeme.push({ id: pr.id || ('s' + Date.now() + n), art: STROM_ARTEN[pr.art] ? pr.art : 'quell', name: pr.name || '', mittel: pr.verkehrsmittel || [], beschreibung: pr.beschreibung || '', farbe: pr.farbe || FARBE.quell, staerke: pr.staerke || 4, anker: vonGeo(g.coordinates) });
+        n++; return;
+      }
+      if (!KAT[pr.kategorie]) return;
+      const e = { id: pr.id || ('e' + Date.now() + n), kat: pr.kategorie, name: pr.name || 'Ohne Name', text: pr.beschreibung || '', takt: pr.takt, einwohner: pr.einwohner, radius: pr.radius };
+      if (g.type === 'Point') e.pos = [g.coordinates[1], g.coordinates[0]];
+      else if (g.type === 'LineString') e.linien = [vonGeo(g.coordinates)];
+      else if (g.type === 'MultiLineString') e.linien = g.coordinates.map(vonGeo);
+      else return;
+      eigene = eigene.filter(x => x.id !== e.id); eigene.push(e); n++;
+    });
+    if (fc.aenderungen && typeof fc.aenderungen === 'object') aenderungen = Object.assign({}, aenderungen, fc.aenderungen);
+    speichereEigene(); speichereAend(); speichereStroeme();
+    KATEGORIEN.forEach(renderKat); renderStroeme(); meldung(`${n} Einträge importiert.`);
+  }).catch(() => meldung('Datei konnte nicht gelesen werden (GeoJSON erwartet).', true));
+  ev.target.value = '';
+};
+document.getElementById('btnNeuLaden').onclick = () => {
+  meldung('Alle OSM-Daten werden neu geladen …'); ladeAlles(true);
+};
+document.getElementById('btnReset').onclick = () => {
+  const n = Object.keys(aenderungen).length;
+  if (!n) { meldung('Es gibt keine Änderungen an vorgegebenen Markierungen.'); return; }
+  if (!confirm(`${n} Bearbeitung(en)/Löschung(en) an vorgegebenen Markierungen zurücksetzen?\n(Eigene Einträge und Verkehrsströme bleiben erhalten.)`)) return;
+  aenderungen = {}; speichereAend(); KATEGORIEN.forEach(renderKat); meldung('Änderungen zurückgesetzt.');
+};
+
+/* ---------- Start ---------- */
+KATEGORIEN.forEach(renderKat);
+renderStroeme();
+ladeAlles();
+document.getElementById('legendeToggle').addEventListener('click', () => document.getElementById('legende').classList.toggle('offen'));
+window.addEventListener('resize', () => karte.invalidateSize());
+</script>
+</body>
+</html>
