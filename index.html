@@ -43,7 +43,7 @@
   body.links-zu { --links: 0px; }
   body.rechts-offen { --rechts: var(--rechts-breite); }
   * { box-sizing: border-box; }
-  html, body { margin: 0; height: 100%; font-family: var(--schrift); color: var(--text); background: var(--bg-0); -webkit-font-smoothing: antialiased; }
+  html, body { margin: 0; height: 100%; overflow: hidden; font-family: var(--schrift); color: var(--text); background: var(--bg-0); -webkit-font-smoothing: antialiased; }
   button, input, textarea { font-family: inherit; }
 
   /* ---------- Titelleiste ---------- */
@@ -58,10 +58,12 @@
   #titelleiste .kurz { display: none; }
   .leaflet-tooltip.ereignis-tt { min-width: 210px; }
   #legendeToggle { background: transparent; color: #fff; border: 1.5px solid rgba(255,255,255,.8); border-radius: 999px; padding: 6px 12px; font-weight: 700; cursor: pointer; flex-shrink: 0; }
-  #btnStrom { flex-shrink: 0; background: #fff; color: #3a1170; border: 1.5px solid #fff; border-radius: 999px; padding: 8px 18px; font-weight: 700; font-size: 13px; cursor: pointer; transition: all .15s; }
-  #btnStrom:hover { background: transparent; color: #fff; }
-  #btnAlle { flex-shrink: 0; background: transparent; color: #fff; border: 1.5px solid rgba(255,255,255,.8); border-radius: 999px; padding: 7px 14px; font-weight: 700; font-size: 12.5px; cursor: pointer; transition: all .15s; }
-  #btnAlle:hover { background: #fff; color: #3a1170; }
+  .aktionen { display: grid; gap: 7px; margin: 4px 0 12px; }
+  .aktionen button { width: 100%; padding: 9px 12px; border-radius: 12px; font-weight: 700; font-size: 13px; cursor: pointer; transition: all .15s;
+    background: transparent; color: var(--text); border: 1px solid rgba(255,255,255,.28); }
+  .aktionen button:hover { background: #fff; color: var(--bg-1); }
+  .aktionen button.haupt { background: var(--akzent); border-color: transparent; color: #fff; box-shadow: 0 6px 18px rgba(214,51,155,.28); }
+  .aktionen button.haupt:hover { filter: brightness(1.12); }
   #tabs { display: flex; gap: 4px; flex-shrink: 0; background: rgba(18,7,31,.35); padding: 4px; border-radius: 999px; }
   #tabs button { background: transparent; border: 0; color: rgba(255,255,255,.85); font-weight: 700; font-size: 13px; padding: 6px 14px; border-radius: 999px; cursor: pointer; transition: all .15s; }
   #tabs button:hover { color: #fff; background: rgba(255,255,255,.12); }
@@ -192,6 +194,11 @@
   .ereignis .idx { grid-row: span 2; align-self: start; min-width: 36px; height: 36px; border-radius: 10px; background: var(--akzent); color: #fff; font-weight: 800; font-size: 13px;
     display: flex; align-items: center; justify-content: center; }
   .ereignis .name { font-weight: 700; font-size: 13.5px; color: #fff; min-width: 0; overflow-wrap: anywhere; }
+  .ereignis .knoepfe-e { display: flex; gap: 5px; align-items: center; }
+  .ereignis .auge { width: 28px; height: 24px; border-radius: 999px; border: 1px solid rgba(255,255,255,.28); background: transparent; color: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0; }
+  .ereignis .auge:hover { background: #fff; color: var(--bg-1); }
+  .ereignis.versteckt .auge { color: var(--text-muted); border-style: dashed; }
+  .ereignis.versteckt .name, .ereignis.versteckt .unter { opacity: .5; }
   .ereignis .loeschen { font-size: 10.5px; font-weight: 600; background: transparent; border: 1px solid rgba(255,107,129,.6); color: var(--fehler); border-radius: 999px; padding: 2px 9px; cursor: pointer; }
   .ereignis .loeschen:hover { background: var(--fehler); color: #fff; }
   .ereignis .unter { grid-column: 2 / span 2; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 11.5px; color: var(--text-muted); }
@@ -232,8 +239,10 @@
   .markierung-box button.haupt { background: var(--akzent); border-color: transparent; color: #fff; }
   .markierung-box button.gefahr { border-color: var(--fehler); color: var(--fehler); }
   .r-leer { font-size: 12.5px; color: var(--text-muted); text-align: center; padding: 30px 10px; border: 1px dashed var(--linie); border-radius: 14px; }
-  #rGriff { position: absolute; top: calc(var(--titel-hoehe) + 14px); right: 0; z-index: 999; display: none; background: var(--verlauf); color: #fff; border: 0; border-radius: 12px 0 0 12px;
-    padding: 10px 10px 10px 12px; font-weight: 700; font-size: 12px; cursor: pointer; box-shadow: 0 6px 18px rgba(18,7,31,.45); }
+  #rGriff { position: absolute; top: calc(var(--titel-hoehe) + (100% - var(--titel-hoehe)) / 2); right: 0; transform: translateY(-50%); z-index: 999; display: none;
+    background: var(--verlauf); color: #fff; border: 0; border-radius: 12px 0 0 12px; writing-mode: vertical-rl; padding: 14px 7px 14px 8px; font-weight: 700; font-size: 12px;
+    letter-spacing: .06em; cursor: pointer; box-shadow: -4px 6px 18px rgba(18,7,31,.45); transition: padding .15s; }
+  #rGriff:hover { padding-right: 12px; }
   body.rechts-verfuegbar:not(.rechts-offen) #rGriff { display: block; }
   .ereignis-icon { display: flex; align-items: center; justify-content: center; border-radius: 9px; border: 2px solid #fff; color: #fff; font-size: 11px; font-weight: 800; box-shadow: 0 2px 10px rgba(18,7,31,.55); }
   .ereignis-label { background: transparent; border: 0; }
@@ -244,8 +253,6 @@
     #titelleiste { padding: 0 10px; gap: 8px; }
     #titelleiste h1 { font-size: 13px; white-space: normal; }
     #titelleiste .untertitel { display: none; }
-    #btnAlle, #btnStrom { padding: 6px 9px; font-size: 11px; }
-    #titelleiste .lang { display: none; } #titelleiste .kurz { display: inline; }
     #tabs button { padding: 5px 8px; font-size: 11px; }
     body, body.links-zu, body.rechts-offen { --links: 0px; --rechts: 0px; }
     #zeichenleiste { left: 12px; right: 12px; }
@@ -257,7 +264,7 @@
     #rechts { width: min(92vw, 380px); box-shadow: -8px 0 24px rgba(0,0,0,.4); z-index: 1004; }
   }
   @media (max-width: 560px) { #titelleiste .titel { display: none; } #titelleiste { justify-content: space-between; gap: 5px; padding: 0 6px; }
-    #tabs { padding: 3px; gap: 2px; } #tabs button { padding: 5px 7px; } #btnAlle, #btnStrom, #legendeToggle { padding: 5px 8px; } }
+    #tabs { padding: 3px; gap: 2px; } #tabs button { padding: 5px 7px; } #legendeToggle { padding: 5px 8px; } }
 </style>
 
 </head>
@@ -274,13 +281,15 @@
     <button data-tab="bestand" class="aktiv">Bestandsanalyse</button>
     <button data-tab="ereignisse">Ereignisse</button>
   </nav>
-  <button id="btnAlle" title="Alle Kategorien der Legende ein- bzw. ausblenden">Alle <span class="lang">Kategorien </span>ein/aus</button>
-  <button id="btnStrom" title="Neuen Verkehrsstrom einzeichnen">➜ <span class="lang">Verkehrsstrom einzeichnen</span><span class="kurz">Strom</span></button>
 </header>
 
 <aside id="legende">
  <div class="seite" id="seiteBestand">
   <h2>Legende &amp; Ebenen</h2>
+  <div class="aktionen">
+    <button id="btnStrom" class="haupt" title="Neuen Verkehrsstrom einzeichnen">➜ Verkehrsstrom einzeichnen</button>
+    <button id="btnAlle" title="Alle Kategorien der Legende ein- bzw. ausblenden">◉ Alle Kategorien ein/aus</button>
+  </div>
   <div class="werkzeuge">
     <button id="btnExport" title="Eigene Einträge, Verkehrsströme, Ereignisse und Änderungen als GeoJSON speichern">⭳ Exportieren</button>
     <label class="btn" title="Zuvor exportierte GeoJSON-Datei laden">⭱ Importieren<input type="file" id="dateiImport" accept=".geojson,.json" hidden></label>
@@ -300,6 +309,9 @@
  </div>
  <div class="seite" id="seiteEreignisse" hidden>
   <h2>Verkehrsereignisse</h2>
+  <div class="aktionen">
+    <button id="btnEreignisseAlle" title="Alle Ereignis-Markierungen in der Karte ein- bzw. ausblenden">◉ Alles ein-/ausblenden</button>
+  </div>
   <div id="ereignisListe"></div>
   <button class="btn-gross" id="btnEreignisNeu">＋ Ereignis hinzufügen</button>
   <p class="hinweis">
@@ -408,10 +420,15 @@ const KATEGORIEN = [
     osm: 'way["highway"~"^motorway(_link)?$"]["ref"~"(^|;) ?A ?115 ?(;|$)"]', bbox: { s: 52.335, w: 13.10, n: 52.437, e: 13.205 },
     info: 'Bundesautobahn, AS Nikolassee bis Dreieck Nuthetal (Drewitz). Hauptachse Berlin ↔ Potsdam / Berliner Ring. Zuständig: Autobahn GmbH des Bundes.' },
   { id: 'b1', gruppe: 'Straßennetz', name: 'B1 (Berliner Str. / Königstr.)', art: 'linie', strasse: true, farbe: FARBE.bundes, staerke: 6,
-    osm: 'way["highway"]["ref"~"(^|;) ?B ?1 ?(;|$)"]', bbox: { s: 52.385, w: 13.052, n: 52.437, e: 13.205 },
+    // Nur Berliner Straße / Glienicker Brücke / Königstraße bis zum Knoten Nuthestraße: Abschnitte über Humboldtbrücke/Nuthestraße werden ausgeschlossen,
+    // westlich des Knotens wird abgeschnitten (abLaenge). Die Berliner Straße wird zusätzlich über den Namen geladen, falls Teilstücke keine ref haben.
+    osm: '(way["highway"]["ref"~"(^|;) ?B ?1 ?(;|$)"]["name"!~"^(Nuthestraße|Humboldtbrücke|Humboldtring)$"]({{bbox}});way["highway"~"^(trunk|primary|secondary)(_link)?$"]["name"="Berliner Straße"](52.395,13.060,52.416,13.100););',
+    bbox: { s: 52.385, w: 13.060, n: 52.437, e: 13.205 }, abLaenge: 13.0695,
     info: 'Bundesstraße vom Stadtzentrum über Berliner Straße, Glienicker Brücke und Königstraße bis Wannsee/Nikolassee. Tram 93 im Potsdamer Abschnitt.' },
   { id: 'l40', gruppe: 'Straßennetz', name: 'L40 (Nuthestraße / Nuthe-Schnellstr.)', art: 'linie', strasse: true, farbe: FARBE.landes, staerke: 6,
-    osm: 'way["highway"]["ref"~"(^|;) ?L ?40 ?(;|$)"]', bbox: { s: 52.330, w: 13.060, n: 52.410, e: 13.250 },
+    // Zusätzlich alle Hauptstraßen-Abschnitte der Nuthestraße und die Humboldtbrücke, damit die L40 durchgehend bis zum Knoten an der Berliner Straße reicht
+    osm: '(way["highway"]["ref"~"(^|;) ?L ?40 ?(;|$)"]({{bbox}});way["highway"~"^(motorway|trunk|primary|secondary)(_link)?$"]["name"~"^(Nuthestraße|Humboldtbrücke)$"]({{bbox}}););',
+    bbox: { s: 52.330, w: 13.060, n: 52.410, e: 13.250 },
     info: 'Landesstraße: Humboldtbrücke – Nuthestraße – Drewitz – AS Potsdam-Babelsberg (A115) – Güterfelde/Stahnsdorf. Endet stadtseitig abrupt am Knoten Nuthestraße/Berliner Straße.' },
   { id: 'grossbeeren', gruppe: 'Straßennetz', name: 'Großbeerenstraße (Ausweichroute)', art: 'linie', strasse: true, farbe: FARBE.ausweich, staerke: 4, gestrichelt: true,
     osm: 'way["highway"]["name"="Großbeerenstraße"]', bbox: { s: 52.360, w: 13.070, n: 52.400, e: 13.170 },
@@ -997,10 +1014,26 @@ function teileFuer(k) {
     return null;
   }).filter(Boolean);
 }
+/* Linienteile westlich einer Längengrad-Grenze entfernen (Schnittpunkt an der Grenze wird interpoliert) */
+function schneideWest(linien, lon) {
+  const aus = [];
+  linien.forEach(l => {
+    let akt = [];
+    l.forEach((p, i) => {
+      const v = l[i - 1];
+      if (v && (v[1] >= lon) !== (p[1] >= lon)) { const t = (lon - v[1]) / (p[1] - v[1]); const x = [r6(v[0] + t * (p[0] - v[0])), lon]; akt.push(x); if (p[1] < lon) { aus.push(akt); akt = []; } }
+      if (p[1] >= lon) akt.push(p);
+    });
+    if (akt.length > 1) aus.push(akt);
+  });
+  return aus.filter(l => l.length > 1);
+}
 function verarbeite(k, roh) {
   if (k.art === 'linie') {
     const rund = k.rad || k.radroute ? r5 : r6, els = roh[k.id] || [];
-    return (istRelation(k) ? loeseRelationen(els, rund) : els.map(e => kompakt(e, rund))).filter(e => e.linien.length);
+    let erg = istRelation(k) ? loeseRelationen(els, rund) : els.map(e => kompakt(e, rund));
+    if (k.abLaenge) erg = erg.map(e => Object.assign(e, { linien: schneideWest(e.linien, k.abLaenge) }));
+    return erg.filter(e => e.linien.length);
   }
   const d = {}; k.punkte.forEach((p, i) => { d[i] = (roh[`${k.id}|${i}`] || []).map(e => kompakt(e)); }); return d;
 }
@@ -1515,7 +1548,8 @@ const STANDARD_EREIGNISSE = [
 ];
 const normEreignis = e => ({ id: e.id || ('ev' + Date.now() + Math.random().toString(36).slice(2, 6)), name: e.name || 'Ohne Name',
   kat: EREIGNIS_KATEGORIEN.includes(e.kat) ? e.kat : 'planbar', auff: AUFFAELLIGKEIT.includes(e.auff) ? e.auff : 'unauffällig',
-  beschreibung: e.beschreibung || '', raum: e.raum || '', markierung: e.markierung || null });
+  beschreibung: e.beschreibung || '', raum: e.raum || '', markierung: e.markierung || null, sichtbar: e.sichtbar !== false });
+const AUGE = aus => `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/>${aus ? '<line x1="3" y1="3" x2="21" y2="21"/>' : ''}</svg>`;
 let ereignisse = lsLesen(SP_EREIGNISSE, null);
 ereignisse = (Array.isArray(ereignisse) ? ereignisse : STANDARD_EREIGNISSE).map(normEreignis);
 const speichereEreignisse = () => lsSchreiben(SP_EREIGNISSE, ereignisse);
@@ -1533,7 +1567,7 @@ function ereignisTooltip(e) {
 function renderEreignisKarte() {
   EREIGNIS_LAYER.clearLayers();
   ereignisse.forEach(e => {
-    const m = e.markierung; if (!m) return;
+    const m = e.markierung; if (!m || !e.sichtbar) return;
     const farbe = EREIGNIS_FARBE[e.auff], idx = idxVon(e);
     const tt = l => l.bindTooltip(ereignisTooltip(e), { className: 'info-tt ereignis-tt', sticky: m.typ === 'linie', direction: 'top', offset: m.typ === 'punkt' ? [0, -14] : [0, -6] })
       .on('click', ev => { L.DomEvent.stop(ev); oeffneEreignis(e.id); });
@@ -1553,14 +1587,16 @@ function renderEreignisListe() {
   const liste = document.getElementById('ereignisListe'); liste.innerHTML = '';
   if (!ereignisse.length) liste.innerHTML = '<div class="leer-hinweis">Keine Ereignisse vorhanden.</div>';
   ereignisse.forEach(e => {
-    const d = document.createElement('div'); d.className = 'ereignis' + (aktivesEreignis === e.id ? ' aktiv' : ''); d.dataset.id = e.id;
-    d.innerHTML = `<span class="idx">${idxVon(e)}</span><span class="name">${esc(e.name)}</span><button class="loeschen" title="Ereignis löschen">Löschen</button>
+    const d = document.createElement('div'); d.className = 'ereignis' + (aktivesEreignis === e.id ? ' aktiv' : '') + (e.sichtbar ? '' : ' versteckt'); d.dataset.id = e.id;
+    d.innerHTML = `<span class="idx">${idxVon(e)}</span><span class="name">${esc(e.name)}</span>
+      <span class="knoepfe-e"><button class="auge" title="${e.sichtbar ? 'In der Karte ausblenden' : 'In der Karte einblenden'}">${AUGE(!e.sichtbar)}</button><button class="loeschen" title="Ereignis löschen">Löschen</button></span>
       <div class="unter"><span class="kat">Kategorie: <b>${esc(e.kat)}</b></span>
         <select class="auff${e.auff === 'auffällig' ? ' ja' : ''}" title="Auffälligkeit">${AUFFAELLIGKEIT.map(a => `<option${a === e.auff ? ' selected' : ''}>${a}</option>`).join('')}</select>
         ${e.markierung ? `<span class="marke" title="Hat eine Kartenmarkierung">📍</span>` : ''}</div>`;
     d.addEventListener('click', ev => { if (!ev.target.closest('select, button')) oeffneEreignis(e.id); });
     d.querySelector('select').addEventListener('change', ev => aendereEreignis(e, { auff: ev.target.value }));
     d.querySelector('.loeschen').addEventListener('click', () => loescheEreignis(e));
+    d.querySelector('.auge').addEventListener('click', () => aendereEreignis(e, { sichtbar: !e.sichtbar }, { rechts: false }));
     liste.appendChild(d);
   });
 }
@@ -1633,7 +1669,7 @@ function renderRechts() {
     else if (a === 'zeigen') zeigeMarkierung(e);
     else starteZeichnen({ modus: 'ereignis', farbe: EREIGNIS_FARBE[e.auff], titel: `${idxVon(e)} ${e.name}`, fertig: g => {
         const mk = Array.isArray(g) ? { typ: 'linie', pts: g } : g;
-        aendereEreignis(e, { markierung: mk }); meldung(mk.typ === 'punkt' ? 'Punktmarkierung gesetzt.' : 'Streckenmarkierung gesetzt.');
+        aendereEreignis(e, { markierung: mk, sichtbar: true }); meldung(mk.typ === 'punkt' ? 'Punktmarkierung gesetzt.' : 'Streckenmarkierung gesetzt.');
       } });
   }));
 }
@@ -1646,6 +1682,11 @@ document.querySelectorAll('.r-tabs button').forEach(b => b.addEventListener('cli
 document.getElementById('rZu').onclick = () => setzeRechts(false);
 document.getElementById('rGriff').onclick = () => { if (findeEreignis(aktivesEreignis)) setzeRechts(true); };
 document.getElementById('btnEreignisNeu').onclick = neuesEreignisDialog;
+document.getElementById('btnEreignisseAlle').onclick = () => {
+  const ziel = !ereignisse.every(e => e.sichtbar);
+  ereignisse.forEach(e => { e.sichtbar = ziel; }); speichereEreignisse(); renderEreignisListe(); renderEreignisKarte();
+  meldung(ziel ? 'Alle Ereignisse eingeblendet.' : 'Alle Ereignisse ausgeblendet.');
+};
 
 /* =====================================================================
    OBERFLÄCHE: Tabs, linke Leiste ein-/ausklappen, alle Kategorien ein/aus
