@@ -420,11 +420,9 @@ const KATEGORIEN = [
     osm: 'way["highway"~"^motorway(_link)?$"]["ref"~"(^|;) ?A ?115 ?(;|$)"]', bbox: { s: 52.335, w: 13.10, n: 52.437, e: 13.205 },
     info: 'Bundesautobahn, AS Nikolassee bis Dreieck Nuthetal (Drewitz). Hauptachse Berlin ↔ Potsdam / Berliner Ring. Zuständig: Autobahn GmbH des Bundes.' },
   { id: 'b1', gruppe: 'Straßennetz', name: 'B1 (Berliner Str. / Königstr.)', art: 'linie', strasse: true, farbe: FARBE.bundes, staerke: 6,
-    // Nur Berliner Straße / Glienicker Brücke / Königstraße bis zum Knoten Nuthestraße: Abschnitte über Humboldtbrücke/Nuthestraße werden ausgeschlossen,
-    // westlich des Knotens wird abgeschnitten (abLaenge). Die Berliner Straße wird zusätzlich über den Namen geladen, falls Teilstücke keine ref haben.
-    osm: '(way["highway"]["ref"~"(^|;) ?B ?1 ?(;|$)"]["name"!~"^(Nuthestraße|Humboldtbrücke|Humboldtring)$"]({{bbox}});way["highway"~"^(trunk|primary|secondary)(_link)?$"]["name"="Berliner Straße"](52.395,13.060,52.416,13.100););',
-    bbox: { s: 52.385, w: 13.060, n: 52.437, e: 13.205 }, abLaenge: 13.0695,
-    info: 'Bundesstraße vom Stadtzentrum über Berliner Straße, Glienicker Brücke und Königstraße bis Wannsee/Nikolassee. Tram 93 im Potsdamer Abschnitt.' },
+    // Verlauf exakt nach OSM-Straßennummer: Königstraße – Glienicker Brücke – Berliner Straße – (gemeinsam mit der L40) Humboldtbrücke/Nuthestraße – Friedrich-List-Straße
+    osm: 'way["highway"]["ref"~"(^|;) ?B ?1 ?(;|$)"]', bbox: { s: 52.375, w: 13.040, n: 52.437, e: 13.205 },
+    info: 'Bundesstraße von Wannsee/Nikolassee über Königstraße, Glienicker Brücke und Berliner Straße ins Stadtzentrum, dann gemeinsam mit der L40 über Humboldtbrücke/Nuthestraße und weiter als Friedrich-List-Straße. Tram 93 im Potsdamer Abschnitt.' },
   { id: 'l40', gruppe: 'Straßennetz', name: 'L40 (Nuthestraße / Nuthe-Schnellstr.)', art: 'linie', strasse: true, farbe: FARBE.landes, staerke: 6,
     // Zusätzlich alle Hauptstraßen-Abschnitte der Nuthestraße und die Humboldtbrücke, damit die L40 durchgehend bis zum Knoten an der Berliner Straße reicht
     osm: '(way["highway"]["ref"~"(^|;) ?L ?40 ?(;|$)"]({{bbox}});way["highway"~"^(motorway|trunk|primary|secondary)(_link)?$"]["name"~"^(Nuthestraße|Humboldtbrücke)$"]({{bbox}}););',
